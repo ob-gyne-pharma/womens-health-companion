@@ -185,7 +185,7 @@ function calcReminders() {
   }
 
   /* 3. Postpartum milestones: only when she has entered a birth date */
-  const birth = (state.forms && state.forms.birthdate) ? parse(state.forms.birthdate) : NaN;
+  const birth = (state.forms && (state.forms.birthdate||state.forms.birthDate)) ? parse((state.forms.birthdate||state.forms.birthDate)) : NaN;
   if ((stage === 'postpartum' || stage === 'breastfeeding') && Number.isFinite(birth)) {
     const daysPP = Math.round((t0 - birth) / DAY);
     POSTPARTUM_SCHEDULE.forEach(function(m) {
@@ -218,6 +218,24 @@ function calcReminders() {
       when: ['', ''], detail: [s.en, s.ar],
       private: ['You have a health reminder.', 'لديكِ تذكير صحي.'],
       action: ['Medicine information demo', 'نموذج معلومات الدواء'], hash: 'checker'
+    });
+  });
+
+  /* 5. Her own reminders: only ones she created herself. */
+  customReminders().forEach(function(r) {
+    const next = remNextOccurrence(r);
+    if (next === null) return;
+    const daysUntil = Math.round((next - t0) / DAY);
+    if (daysUntil < 0 || daysUntil > 7) return;
+    const id = remSafeId('custom-' + r.id + '-' + iso(next));
+    if (dismissed[id]) return;
+    out.push({
+      id: id, type: 'custom', priority: daysUntil === 0 ? 1 : 2, today: daysUntil === 0,
+      when: [daysUntil === 0 ? 'Today' : daysUntil === 1 ? 'Tomorrow' : 'In ' + daysUntil + ' days',
+             daysUntil === 0 ? 'النهاردة' : daysUntil === 1 ? 'بكرة' : 'بعد ' + daysUntil + ' أيام'],
+      detail: [r.title, r.title],
+      private: ['You have a reminder you set.', 'عندك تذكير إنتِ عملتيه.'],
+      action: ['My reminders', 'تذكيراتي'], hash: 'reminders'
     });
   });
 
@@ -276,7 +294,7 @@ function remindersPage() {
   const stage = state.stage || 'pregnancy';
   const list = calcReminders();
   const wk = (stage === 'pregnancy') ? remGestWeek() : null;
-  const birth = (state.forms && state.forms.birthdate) ? parse(state.forms.birthdate) : NaN;
+  const birth = (state.forms && (state.forms.birthdate||state.forms.birthDate)) ? parse((state.forms.birthdate||state.forms.birthDate)) : NaN;
   const dismissedCount = Object.keys(remLoad()).length;
 
   let html = head(T('Reminders & milestones', 'التذكيرات والمعالم'),
@@ -313,6 +331,8 @@ function remindersPage() {
       }).join('') + '</details>';
   }
 
+  html += customRemindersPanel();
+
   if (dismissedCount > 0) {
     html += '<p class="small">' + esc(dismissedCount + ' ' + T('reminder(s) dismissed.', 'تذكير(ات) تم رفضها.')) +
       ' <button type="button" class="textbutton" data-rem-reset>' + esc(T('Reset dismissed reminders', 'إعادة تعيين التذكيرات المرفوضة')) + '</button></p>';
@@ -324,6 +344,269 @@ function remindersPage() {
   return html;
 }
 
+
+/* ── Batch 2: today / this week + her own reminders ───────────────
+   Return value without pressure: no streaks, no targets, no guilt.
+   Everything is worked out on the device from data she already entered.
+   Honest limit: a web app cannot reliably wake her phone like a native
+   app, so reminders show inside the app and can be exported to her
+   calendar (.ics), where her phone's own alarms do the waking. */
+
+function customReminders() {
+  return Array.isArray(state.customReminders) ? state.customReminders : [];
+}
+function remNextOccurrence(r) {
+  const start = parse(r && r.date);
+  if (!Number.isFinite(start)) return null;
+  const t0 = today();
+  if (r.repeat === 'daily') return Math.max(start, t0);
+  if (r.repeat === 'weekly') {
+    if (start >= t0) return start;
+    const weeks = Math.ceil((t0 - start) / (7 * DAY));
+    return start + weeks * 7 * DAY;
+  }
+  return start >= t0 ? start : null;
+}
+function remBirth() {
+  const v = state.forms && (state.forms.birthdate || state.forms.birthDate);
+  return v ? parse(v) : NaN;
+}
+function remStageKey() {
+  const j = state.journeyStage || '';
+  if (j === 'pregnancy' || state.stage === 'pregnancy') return 'pregnancy';
+  if (j === 'postpartum' || state.stage === 'postpartum') return 'postpartum';
+  if (j === 'breastfeeding' || state.stage === 'breastfeeding') return 'breastfeeding';
+  if (j === 'fertility' || state.stage === 'prep' || state.stage === 'fertility') return 'prep';
+  return j || state.stage || 'general';
+}
+
+/* Gentle weekly focus, rotating by calendar week. Education, not assessment. */
+const WEEKLY_FOCUS = {
+  prep: [
+    ['Folic acid, sleep and a medicine review are small steps that matter before pregnancy.',
+     'حمض الفوليك والنوم ومراجعة أدويتك خطوات صغيرة بتفرق قبل الحمل.'],
+    ['Knowing your cycle pattern helps you and your doctor. Note the first day of each period.',
+     'معرفة نمط دورتك بتساعدك وبتساعد طبيبتك. دوّني أول يوم من كل دورة.'],
+    ['Prepare one question for your next visit. No question is too small.',
+     'جهّزي سؤال واحد لزيارتك الجاية. مفيش سؤال صغير.']
+  ],
+  general: [
+    ['Notice one thing about your body this week and write it down in your words.',
+     'لاحظي حاجة واحدة عن جسمك الأسبوع ده واكتبيها بكلماتك.'],
+    ['When was your last screening or check-up? Preparing the date is a good first step.',
+     'إمتى كان آخر فحص أو كشف ليكي؟ تجهيز المعاد خطوة أولى كويسة.'],
+    ['Rest counts. A short walk, water and sleep are health care too.',
+     'الراحة بتتحسب. مشي قصير ومية ونوم دي رعاية صحية برضه.']
+  ],
+  periods: [
+    ['Tracking pain, flow and mood for a few cycles shows your own pattern.',
+     'تسجيل الألم وكمية النزف والمزاج لدورات قليلة بيورّيكي نمطك إنتِ.'],
+    ['Pain that stops your day is worth discussing with a doctor. It is not something you must just bear.',
+     'الألم اللي بيوقف يومك يستاهل كلام مع طبيبة. مش لازم تتحمليه وخلاص.']
+  ],
+  menopause: [
+    ['Hot flushes, sleep and mood can change week to week. Your notes help your doctor help you.',
+     'الهبّات الساخنة والنوم والمزاج ممكن يتغيروا كل أسبوع. ملاحظاتك بتساعد طبيبتك تساعدك.'],
+    ['Bone health matters now: movement, vitamin D and calcium are worth a conversation.',
+     'صحة العظام مهمة دلوقتي: الحركة وفيتامين د والكالسيوم يستاهلوا كلام.']
+  ]
+};
+function weeklyFocus(key) {
+  const list = WEEKLY_FOCUS[key] || WEEKLY_FOCUS.general;
+  const wk = Math.floor(today() / (7 * DAY));
+  return list[((wk % list.length) + list.length) % list.length];
+}
+function pregnancyNormal(wk) {
+  if (wk === null) return null;
+  if (wk < 14) return ['Tiredness, nausea and breast tenderness are common in the first weeks. Small frequent meals can help.',
+    'التعب والغثيان وحساسية الثدي شائعة في الأسابيع الأولى. وجبات صغيرة ومتكررة ممكن تساعد.'];
+  if (wk < 28) return ['Many women feel more energy now, and first movements are often felt around weeks 18–20.',
+    'ستات كتير بيحسوا بطاقة أكتر دلوقتي، وأول حركة للجنين غالباً بتتحس حوالين الأسبوع 18–20.'];
+  if (wk < 37) return ['Heartburn, backache and broken sleep are common now. Knowing your baby\u2019s usual movements matters most.',
+    'الحموضة ووجع الضهر والنوم المتقطع شائعين دلوقتي. الأهم تعرفي حركة جنينك المعتادة.'];
+  return ['Your baby could come any time now. Keep your hospital bag and numbers ready, and rest when you can.',
+    'جنينك ممكن ييجي في أي وقت دلوقتي. خلي شنطتك وأرقامك جاهزة، وارتاحي وقت ما تقدري.'];
+}
+function postpartumNormal(days) {
+  if (days < 7) return ['Bleeding, afterpains and tearfulness are common in the first days. Rest and feeding support matter most.',
+    'النزف ومغص ما بعد الولادة والبكاء السريع شائعين في الأيام الأولى. الراحة ودعم الرضاعة هم الأهم.'];
+  if (days < 42) return ['Recovery is gradual. Bleeding should lighten over time, and mood deserves the same care as your body.',
+    'التعافي بييجي بالتدريج. النزف المفروض يخف مع الوقت، ومزاجك يستاهل نفس رعاية جسمك.'];
+  return ['The 6-week check is for you as well as your baby. Contraception and pelvic floor recovery are worth discussing.',
+    'فحص الست أسابيع ليكي إنتِ كمان مش للبيبي بس. منع الحمل وتعافي قاع الحوض يستاهلوا كلام.'];
+}
+
+const CHECKIN_OPTIONS = [
+  ['good', 'other', 'none', 'I feel okay today', 'حاسة إني كويسة النهاردة'],
+  ['tired', 'mood', 'some', 'Tired / low energy', 'تعبانة / طاقتي قليلة'],
+  ['pain', 'pain', 'some', 'I have pain', 'عندي ألم'],
+  ['mood', 'mood', 'some', 'My mood is low', 'مزاجي مش حلو']
+];
+function todayCheckinDone() {
+  const t = iso(today());
+  return diaryEntries().some(function(x) { return x.date === t && /^Check-in:/.test(x.note || ''); });
+}
+
+function todayCard() {
+  const l = state.lang === 'ar' ? 1 : 0;
+  const key = remStageKey();
+  const wk = remGestWeek();
+  const birth = remBirth();
+  const daysPP = Number.isFinite(birth) ? Math.round((today() - birth) / DAY) : null;
+  let title = T('Today & this week', 'النهاردة والأسبوع ده');
+  let body = '';
+  let nextLine = '';
+
+  if (!state.homePrivate) {
+    if (key === 'pregnancy' && wk !== null) {
+      title = T('Week ' + wk + ' of your pregnancy', 'الأسبوع ' + wk + ' من حملك');
+      const n = pregnancyNormal(wk);
+      if (n) body = n[l];
+      const m = ANTENATAL_SCHEDULE.find(function(x) { return x.week >= wk; });
+      if (m) nextLine = T('Coming up (UK schedule): ', 'اللي جاي (جدول بريطانيا): ') + m[l ? 'ar' : 'en'];
+    } else if ((key === 'postpartum' || key === 'breastfeeding') && daysPP !== null && daysPP >= 0) {
+      title = T('Day ' + (daysPP + 1) + ' after birth', 'اليوم ' + (daysPP + 1) + ' بعد الولادة');
+      body = postpartumNormal(daysPP)[l];
+      const m = POSTPARTUM_SCHEDULE.find(function(x) { return x.days >= daysPP; });
+      if (m) nextLine = T('Coming up (UK schedule): ', 'اللي جاي (جدول بريطانيا): ') + m[l ? 'ar' : 'en'];
+    } else if (key === 'pregnancy') {
+      body = T('Add your due date and this space will show your week, what is normal, and what is coming next.',
+        'ضيفي تاريخ ولادتك المتوقع، والمكان ده هيورّيكي أسبوعك وإيه الطبيعي وإيه اللي جاي.');
+      nextLine = '<a href="#pregnancy">' + esc(T('Add my due date', 'أضيف تاريخ ولادتي')) + '</a>';
+    } else {
+      body = weeklyFocus(key)[l];
+    }
+    const appt = (typeof upcomingAppointments === 'function') ? upcomingAppointments()[0] : null;
+    if (appt && !nextLine) {
+      nextLine = T('Next appointment: ', 'موعدك الجاي: ') + esc(appt.title) + ' · ' + esc(date(parse(appt.date)));
+    } else if (appt) {
+      nextLine += '<br>' + T('Next appointment: ', 'موعدك الجاي: ') + esc(appt.title) + ' · ' + esc(date(parse(appt.date)));
+    }
+  } else {
+    body = T('Your personal details are hidden on Home. Your week and reminders are inside.',
+      'تفاصيلك مخفية في الرئيسية. أسبوعك وتذكيراتك موجودة جوّه.');
+  }
+
+  const done = !state.homePrivate && todayCheckinDone();
+  const checkin = state.homePrivate ? '' :
+    '<div class="today-checkin"><p>' + esc(done
+      ? T('Noted for today. Thank you — rest easy, no targets here.', 'اتسجلت ملاحظة النهاردة. شكراً — ارتاحي، مفيش أهداف هنا.')
+      : T('How are you feeling today? One tap is enough.', 'حاسة بإيه النهاردة؟ لمسة واحدة كفاية.')) + '</p>' +
+    (done ? '' : '<div class="today-chips">' + CHECKIN_OPTIONS.map(function(o) {
+      return '<button type="button" class="today-chip" data-today-checkin="' + o[0] + '">' + esc(o[3 + l]) + '</button>';
+    }).join('') + '</div>') + '</div>';
+
+  return '<section class="today-card" aria-label="' + esc(T('Today and this week', 'النهاردة والأسبوع ده')) + '">' +
+    '<p class="today-kicker">' + esc(T('A little space for you', 'مساحة صغيرة ليكي')) + '</p>' +
+    '<h2>' + esc(title) + '</h2>' +
+    (body ? '<p class="today-body">' + esc(body) + '</p>' : '') +
+    (nextLine ? '<p class="today-next">' + nextLine + '</p>' : '') +
+    checkin +
+    '<p class="today-links"><a href="#reminders">' + esc(T('My reminders', 'تذكيراتي')) + '</a> · ' +
+    '<a href="#diary">' + esc(T('My diary', 'سجلي')) + '</a></p></section>';
+}
+
+function todayCheckin(kind) {
+  const o = CHECKIN_OPTIONS.find(function(x) { return x[0] === kind; });
+  if (!o || todayCheckinDone()) return;
+  state.diary = diaryEntries().concat([{
+    id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+    date: iso(today()), type: o[1], impact: o[2], note: 'Check-in: ' + o[3]
+  }]).sort(function(a, b) { return b.date.localeCompare(a.date); });
+  save();
+  if (typeof render === 'function') render();
+  toast(T('Noted for today. It stays on your device.', 'اتسجلت لنهاردة. وبتفضل على جهازك.'));
+}
+
+/* Her own reminders: create, list, delete, export to calendar. */
+function addCustomReminder() {
+  const titleEl = document.getElementById('rem-new-title');
+  const dateEl = document.getElementById('rem-new-date');
+  const repeatEl = document.getElementById('rem-new-repeat');
+  const title = String(titleEl && titleEl.value || '').trim().slice(0, 120);
+  const day = dateEl && dateEl.value;
+  const repeat = repeatEl && ['once', 'daily', 'weekly'].includes(repeatEl.value) ? repeatEl.value : 'once';
+  if (!title || !Number.isFinite(parse(day))) {
+    toast(T('Give your reminder a name and a date.', 'اكتبي اسم للتذكير واختاري تاريخ.'));
+    return;
+  }
+  state.customReminders = customReminders().concat([{
+    id: 'r-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+    title: title, date: day, repeat: repeat
+  }]).slice(-50);
+  save();
+  if (typeof render === 'function') render();
+  toast(T('Reminder saved on your device.', 'اتحفظ التذكير على جهازك.'));
+}
+function deleteCustomReminder(id) {
+  state.customReminders = customReminders().filter(function(r) { return r.id !== id; });
+  save();
+  if (typeof render === 'function') render();
+}
+function exportRemindersCalendar() {
+  const list = customReminders();
+  if (!list.length) { toast(T('Add a reminder first.', 'ضيفي تذكير الأول.')); return; }
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Women and Families//Reminders//EN', 'CALSCALE:GREGORIAN'];
+  list.forEach(function(r) {
+    const next = remNextOccurrence(r);
+    if (next === null) return;
+    lines.push('BEGIN:VEVENT', 'UID:' + icsEscape(r.id) + '@women-families.local', 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + iso(next).replace(/-/g, ''),
+      'DTEND;VALUE=DATE:' + iso(next + DAY).replace(/-/g, ''),
+      'SUMMARY:' + icsEscape(r.title));
+    if (r.repeat === 'daily') lines.push('RRULE:FREQ=DAILY');
+    if (r.repeat === 'weekly') lines.push('RRULE:FREQ=WEEKLY');
+    lines.push('BEGIN:VALARM', 'TRIGGER:-PT9H', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape(r.title), 'END:VALARM', 'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  const u = URL.createObjectURL(new Blob([lines.map(foldIcs).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = u; a.download = 'my-reminders.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function() { URL.revokeObjectURL(u); }, 10000);
+  toast(T('Calendar file ready. Your phone calendar will do the reminding.',
+    'ملف التقويم جاهز. تقويم موبايلك هو اللي هيفكّرك.'));
+}
+function customRemindersPanel() {
+  const l = state.lang === 'ar' ? 1 : 0;
+  const list = customReminders().slice().sort(function(a, b) {
+    return (remNextOccurrence(a) || Infinity) - (remNextOccurrence(b) || Infinity);
+  });
+  let html = '<section class="panel spaced"><h2>' + esc(T('Reminders you set', 'تذكيرات إنتِ عملتيها')) + '</h2>' +
+    '<p class="small">' + esc(T(
+      'For supplements, medicine you already take, or a weekly moment for yourself. They live on this device only. This web app cannot reliably wake your phone like a native app, so export them to your calendar and your phone will remind you.',
+      'للمكملات أو دوا بتاخديه أصلاً أو لحظة أسبوعية لنفسك. بتفضل على الجهاز ده بس. التطبيق ده على الويب ما يقدرش يصحّي موبايلك زي التطبيقات الأصلية، فصدّريها لتقويمك وموبايلك هيفكّرك.')) + '</p>';
+  if (list.length) {
+    html += list.map(function(r) {
+      const next = remNextOccurrence(r);
+      const rep = r.repeat === 'daily' ? T('every day', 'كل يوم') : r.repeat === 'weekly' ? T('every week', 'كل أسبوع') : T('once', 'مرة واحدة');
+      return '<div class="rem-row"><span class="rem-dot" data-type="custom" aria-hidden="true"></span>' +
+        '<span class="rem-row-text"><strong>' + esc(r.title) + '</strong> · ' + esc(rep) +
+        (next !== null ? ' · ' + esc(T('next: ', 'اللي جاي: ')) + esc(date(next)) : '') + '</span>' +
+        '<button type="button" class="rem-row-btn" data-rem-delete="' + esc(r.id) + '">' + esc(T('Delete', 'حذف')) + '</button></div>';
+    }).join('');
+    html += '<div class="actions"><button type="button" class="secondary" data-rem-export>' +
+      esc(T('Export to my calendar (.ics)', 'تصدير لتقويمي (.ics)')) + '</button></div>';
+  } else {
+    html += '<p class="empty">' + esc(T('No reminders of your own yet. Add your first one below — one tap, no account.',
+      'لسه مفيش تذكيرات منك. ضيفي أول واحد تحت — لمسة واحدة، من غير حساب.')) + '</p>';
+  }
+  html += '<div class="formgrid spaced">' +
+    '<label class="field" for="rem-new-title">' + esc(T('Reminder name', 'اسم التذكير')) +
+    '<input id="rem-new-title" type="text" maxlength="120" placeholder="' + esc(T('e.g. Folic acid', 'مثال: حمض الفوليك')) + '"></label>' +
+    '<label class="field" for="rem-new-date">' + esc(T('Starting date', 'تاريخ البداية')) +
+    '<input id="rem-new-date" type="date" value="' + iso(today()) + '"></label>' +
+    '<label class="field" for="rem-new-repeat">' + esc(T('Repeat', 'التكرار')) +
+    '<select id="rem-new-repeat"><option value="daily">' + esc(T('Every day', 'كل يوم')) + '</option>' +
+    '<option value="weekly">' + esc(T('Every week', 'كل أسبوع')) + '</option>' +
+    '<option value="once">' + esc(T('Once', 'مرة واحدة')) + '</option></select></label></div>' +
+    '<div class="actions"><button type="button" class="primary" data-rem-add>' +
+    esc(T('Add my reminder', 'أضيف تذكيري')) + '</button></div></section>';
+  return html;
+}
+
+
 /* ── Wiring ──────────────────────────────────────────────────────── */
 document.addEventListener('click', function(e) {
   const t = e.target && e.target.closest ? e.target : null;
@@ -331,6 +614,12 @@ document.addEventListener('click', function(e) {
   const d = t.closest('[data-rem-dismiss]');
   if (d) { remDismiss(d.getAttribute('data-rem-dismiss')); return; }
   if (t.closest('[data-rem-reset]')) remClearDismissed();
+  const ci = t.closest('[data-today-checkin]');
+  if (ci) { todayCheckin(ci.getAttribute('data-today-checkin')); return; }
+  if (t.closest('[data-rem-add]')) { addCustomReminder(); return; }
+  const del = t.closest('[data-rem-delete]');
+  if (del) { deleteCustomReminder(del.getAttribute('data-rem-delete')); return; }
+  if (t.closest('[data-rem-export]')) exportRemindersCalendar();
 });
 
 /* Keep the banner right when the page, language or stage changes (the app redraws #app each time). */

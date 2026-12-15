@@ -31,6 +31,7 @@ function restoreState(raw,fresh){
  out.journeyPaused=raw.journeyPaused===true;out.homePrivate=raw.homePrivate===true;
  out.journeyStage=['periods','fertility','pregnancy','postpartum','breastfeeding','menopause','general'].includes(raw.journeyStage)?raw.journeyStage:'';
  out.diary=[];if(raw.diary!==undefined){if(!Array.isArray(raw.diary))damaged=true;else{const ids=new Set();for(const x of raw.diary){if(obj(x)&&str(x.id)&&x.id&&!ids.has(x.id)&&Number.isFinite(parse(x.date))&&parse(x.date)<=today()&&['pain','bleeding','mood','hot-flush','feeding','other'].includes(x.type)&&['none','some','major'].includes(x.impact)&&str(x.note)){out.diary.push({id:x.id,date:x.date,type:x.type,impact:x.impact,note:x.note});ids.add(x.id);}else damaged=true;}out.diary.sort((a,b)=>b.date.localeCompare(a.date));}}
+ out.customReminders=[];if(raw.customReminders!==undefined){if(!Array.isArray(raw.customReminders))damaged=true;else for(const x of raw.customReminders){if(obj(x)&&str(x.id,80)&&x.id&&str(x.title,120)&&x.title&&Number.isFinite(parse(x.date))&&['once','daily','weekly'].includes(x.repeat))out.customReminders.push({id:x.id,title:x.title,date:x.date,repeat:x.repeat});else damaged=true;}}
  out.dueResult=null;out.save=raw.save===true&&!damaged;out.wizardComplete=raw.wizardComplete===true;storageRepair=damaged;return out;
 }
 function validZone(z){try{new Intl.DateTimeFormat('en',{timeZone:z}).format(0);return typeof z==='string'&&z.length>0;}catch(e){return false;}}

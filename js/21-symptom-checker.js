@@ -1,7 +1,7 @@
 /* Women & Families 2026.11.08-r25 | js/21-symptom-checker.js
-   Phase 2: Enhanced interactive symptom checker
-   - Multi-step stage-aware questioning
-   - Green / amber / red severity triage mapped to RCOG/NICE
+   Warning-signs guidance only (batch 1, Dec 2026)
+   - No traffic-light triage and no self-care reassurance until signed independent validation
+   - Emergency signs and same-day warning signs, grouped by action
    - Bilingual (en/ar) throughout
    - Classic script: shares global scope. Loaded after 20-search.js.
    ------------------------------------------------------------------ */
@@ -248,13 +248,11 @@ function scT(en, ar) {
 
 const SC_LABEL = {
   red:   ['Seek emergency help now','اطلبي المساعدة الطارئة الآن'],
-  amber: ['Contact your doctor today','تواصلي مع طبيبتكِ اليوم'],
-  green: ['Self-care with monitoring','رعاية ذاتية مع المتابعة']
+  amber: ['Contact your doctor today','تواصلي مع طبيبتكِ اليوم']
 };
 const SC_GROUP = {
-  red:   ['Seek emergency help now','اطلبي المساعدة الطارئة الآن'],
-  amber: ['Contact your doctor or midwife today','تواصلي مع طبيبتكِ أو مولّدتكِ اليوم'],
-  green: ['Self-care — monitor and seek help if worsening','رعاية ذاتية — راقبي واطلبي المساعدة إذا تفاقم الأمر']
+  red:   ['Emergency warning signs — get help now','علامات خطر طارئة — اطلبي المساعدة الآن'],
+  amber: ['Warning signs — contact your doctor or midwife today','علامات تحذير — تواصلي مع طبيبتكِ أو مولّدتكِ اليوم']
 };
 
 /* One card per symptom. A real <button> gives keyboard use (Enter / Space) for free, and links inside the card keep working. */
@@ -292,8 +290,8 @@ function symptomChecker() {
       items.map(symptomRow).join('') + '</section>';
   };
 
-  return head(scT('Symptom checker','فاحص الأعراض'),
-              scT('See which symptoms need urgent care and which can be managed at home.','اعرفي أي الأعراض تحتاج رعاية عاجلة وأيها يمكن التعامل معه في المنزل.')) +
+  return head(scT('Warning signs','علامات الخطر'),
+              scT('Signs that need emergency help now, and signs to contact your doctor or midwife about today. This page does not judge how serious your symptoms are.','علامات تحتاج مساعدة طارئة الآن، وعلامات تستدعي التواصل مع طبيبتكِ أو مولّدتكِ اليوم. هذه الصفحة لا تحكم على خطورة أعراضكِ.')) +
     emergencyBox() +
     '<div class="notice caution sc-disclaimer"><strong>' +
       esc(scT('This is a general reference tool, not a personal diagnosis.','هذه أداة مرجعية عامة وليست تشخيصاً شخصياً.')) + '</strong> ' +
@@ -302,7 +300,8 @@ function symptomChecker() {
     '</div>' +
     '<p class="sc-stage"><span class="sc-pill">' + esc(scT('Showing for: ','تظهر لـ: ')) + esc(stageLabel) + '</span> ' +
       '<a href="#home">' + esc(scT('Change stage','تغيير المرحلة')) + '</a></p>' +
-    group('red') + group('amber') + group('green') +
+    group('red') + group('amber') +
+    '<div class="notice caution"><strong>' + esc(scT('Not listed here does not mean not serious.','عدم ذكر العرض هنا لا يعني أنه غير خطير.')) + '</strong> ' + esc(scT('If you feel very unwell, are getting worse, or are worried, seek care promptly even if your symptom is not on this page.','إذا كنتِ تشعرين بتعب شديد أو حالتكِ تسوء أو كنتِ قلقة، اطلبي الرعاية بسرعة حتى لو لم يكن عرضكِ مذكوراً في هذه الصفحة.')) + '</div>' +
     '<div class="notice small">' +
       esc(scT('Informed by guidance from RCOG, NICE and the NHS. Guidance and services differ by country. This tool does not replace clinical assessment.',
               'استناداً إلى إرشادات RCOG وNICE وNHS. تختلف الإرشادات والخدمات من بلد إلى آخر. هذه الأداة لا تحل محل التقييم السريري.')) +

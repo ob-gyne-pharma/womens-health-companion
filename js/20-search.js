@@ -70,7 +70,7 @@
     ['postpartum','section',['After birth','بعد الولادة'],'postnatal newborn recovery baby blues stitches','نفاس مولود'],
     ['contraception','section',['Contraception','منع الحمل'],'birth control pill iud coil implant condom injection family planning','حبوب لولب عازل حقنه تنظيم الاسره'],
     ['passport','tool',['My health passport','خطتي الصحية'],'passport records allergies medicines medications conditions procedures pregnancies investigations family history emergency card encrypted','خطتي الصحية سجلات حساسية ادوية حالات اجراءات حمل فحوصات تاريخ عائلي بطاقة طوارئ مشفر'],
-    ['symptoms','tool',['Symptom checker','فاحص الأعراض'],'symptoms symptom checker triage red amber green when to worry should i see a doctor fever bleeding headache pain','اعراض فحص فرز احمر برتقالي اخضر متى اقلق'],
+    ['symptoms','tool',['Warning signs','علامات الخطر'],'symptoms warning signs red flags emergency when to worry should i see a doctor fever bleeding headache pain','اعراض فحص فرز احمر برتقالي اخضر متى اقلق'],
     ['reminders','tool',['Reminders & milestones','التذكيرات والمعالم'],'reminders reminder milestones appointments scan antenatal schedule vaccine folic acid vitamin d','تذكيرات معالم مواعيد موعد'],
     ['insights','tool',['My health insights','رؤى صحتي'],'insights charts cycle length trend pregnancy progress week fetal development baby size symptom heatmap recovery timeline','رؤى رسوم دورة طول الدورة تقدم الحمل نمو الجنين'],
     ['privacy','section',['Privacy & your data','الخصوصية وبياناتك'],'privacy private data safe security tracking cookies delete my data stored on device backup','خصوصيه بيانات امان حذف بياناتي'],

@@ -15,11 +15,11 @@
   // ── Wizard strings (bilingual, self-contained) ──────────────────
   const WIZ = {
     en: {
-      subtitle: 'Your body, your questions — clear answers, private and free.',
+      headline: 'Your body, your questions…', headlineEm: 'clear answers that reassure you', subtitle: 'From planning a pregnancy to life after birth — everything you need in one place.',
       promise:   ['🔒 Private — no account','Free','Works offline'],
       value:     'What’s normal this week · gentle reminders · questions ready for your doctor',
       question:  'Where are you in your journey?',
-      labels:    {cycle:'Cycle & planning', pregnancy:'I’m pregnant', postpartum:'After birth', perimenopause:'Health after 40'},
+      labels:    {cycle:'Planning a pregnancy', pregnancy:'I’m pregnant', postpartum:'After birth', perimenopause:'My health & contraception'},
       subs:      {cycle:'Track your cycle or plan a pregnancy', pregnancy:'Week by week: what’s normal?', postpartum:'Your recovery & your baby’s feeding', perimenopause:'Body changes, calmly explained'},
       choosePrompt: 'Tap your stage to begin',
       startBtn:  'Start my journey →',
@@ -27,12 +27,12 @@
       emergency: ['⚠ Emergency or warning signs?','Get help now — numbers & warning signs']
     },
     ar: {
-      subtitle: 'جسمك وأسئلتك… إجابات واضحة، بخصوصية تامة ومجاناً.',
+      headline: 'جسمك وأسئلتك…', headlineEm: 'إجابات واضحة تطمّنك', subtitle: 'من التخطيط للحمل لما بعد الولادة، كل اللي تحتاجيه في مكان واحد.',
       promise:   ['🔒 خصوصية — من غير حساب','مجاني','يشتغل من غير نت'],
       value:     'إيه الطبيعي الأسبوع ده · تذكيرات لطيفة · أسئلتك جاهزة لطبيبتك',
       question:  'إنتِ في أي مرحلة دلوقتي؟',
-      labels:    {cycle:'الدورة والتخطيط', pregnancy:'أنا حامل', postpartum:'بعد الولادة', perimenopause:'الصحة بعد الأربعين'},
-      subs:      {cycle:'تابعي دورتك أو خططي للحمل', pregnancy:'أسبوع بأسبوع: إيه الطبيعي؟', postpartum:'تعافيك ورضاعة طفلك', perimenopause:'تغيّرات الجسم بهدوء ووضوح'},
+      labels:    {cycle:'بخطط لحمل', pregnancy:'حامل', postpartum:'بعد الولادة', perimenopause:'صحتي ومنع الحمل'},
+      subs:      {cycle:'تحضير ومتابعة تبويض', pregnancy:'أسبوع بأسبوع بهدوء', postpartum:'تعافٍ ورضاعة ودعم', perimenopause:'خيارات واضحة وآمنة'},
       choosePrompt: 'اختاري مرحلتك ونبدأ',
       startBtn:  'ابدئي رحلتي ←',
       skip:      'أتفرج الأول',
@@ -68,6 +68,7 @@
       b.classList.toggle('active', b.dataset.wizLang === lang);
     });
     // Update text content
+    if (el('wiz-headline'))   el('wiz-headline').innerHTML     = d.headline + '<em>' + d.headlineEm + '</em>';
     if (el('wiz-subtitle'))   el('wiz-subtitle').textContent   = d.subtitle;
     if (el('wiz-promise') && d.promise) el('wiz-promise').innerHTML = d.promise.map(t=>'<span>'+t+'</span>').join('');
     if (el('wiz-value'))      el('wiz-value').textContent      = d.value || '';

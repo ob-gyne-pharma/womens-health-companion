@@ -15,22 +15,28 @@
   // ── Wizard strings (bilingual, self-contained) ──────────────────
   const WIZ = {
     en: {
-      subtitle: 'Your trusted companion for every stage of your health journey.',
-      question:  'Which phase of life best describes you right now?',
-      labels:    {cycle:'Cycle & Fertility', pregnancy:'Pregnancy', postpartum:'After Birth', perimenopause:'Mature Health'},
-      subs:      {cycle:'Tracking periods or trying to conceive', pregnancy:'Currently pregnant', postpartum:'Postpartum & newborn care', perimenopause:'Perimenopause & beyond'},
-      choosePrompt: 'Choose a stage to get started',
-      startBtn:  'Get started →',
-      skip:      'Skip for now'
+      headline: 'Your body, your questions…', headlineEm: 'clear answers that reassure you', subtitle: 'From planning a pregnancy to life after birth — everything you need in one place.',
+      promise:   ['🔒 Private — no account','Free','Works offline'],
+      value:     'What’s normal this week · gentle reminders · questions ready for your doctor',
+      question:  'Where are you in your journey?',
+      labels:    {cycle:'Planning a pregnancy', pregnancy:'I’m pregnant', postpartum:'After birth', perimenopause:'My health & contraception'},
+      subs:      {cycle:'Track your cycle or plan a pregnancy', pregnancy:'Week by week: what’s normal?', postpartum:'Your recovery & your baby’s feeding', perimenopause:'Body changes, calmly explained'},
+      choosePrompt: 'Tap your stage to begin',
+      startBtn:  'Start my journey →',
+      skip:      'Explore first',
+      emergency: ['⚠ Emergency or warning signs?','Get help now — numbers & warning signs']
     },
     ar: {
-      subtitle: 'رفيقتكِ الموثوقة في كل مرحلة من مراحل رحلتكِ الصحية.',
-      question:  'أي مرحلة من مراحل الحياة تصفكِ الآن؟',
-      labels:    {cycle:'الدورة والخصوبة', pregnancy:'الحمل', postpartum:'بعد الولادة', perimenopause:'الصحة الناضجة'},
-      subs:      {cycle:'تتبّع الدورة أو الاستعداد للإنجاب', pregnancy:'أنتِ حامل حالياً', postpartum:'ما بعد الولادة ورعاية المولود', perimenopause:'ما قبل انقطاع الطمث وما بعده'},
-      choosePrompt: 'اختاري مرحلة للبدء',
-      startBtn:  'ابدئي →',
-      skip:      'تخطّي الآن'
+      headline: 'جسمك وأسئلتك…', headlineEm: 'إجابات واضحة تطمّنك', subtitle: 'من التخطيط للحمل لما بعد الولادة، كل اللي تحتاجيه في مكان واحد.',
+      promise:   ['🔒 خصوصية — من غير حساب','مجاني','يشتغل من غير نت'],
+      value:     'إيه الطبيعي الأسبوع ده · تذكيرات لطيفة · أسئلتك جاهزة لطبيبتك',
+      question:  'إنتِ في أي مرحلة دلوقتي؟',
+      labels:    {cycle:'بخطط لحمل', pregnancy:'حامل', postpartum:'بعد الولادة', perimenopause:'صحتي ومنع الحمل'},
+      subs:      {cycle:'تحضير ومتابعة تبويض', pregnancy:'أسبوع بأسبوع بهدوء', postpartum:'تعافٍ ورضاعة ودعم', perimenopause:'خيارات واضحة وآمنة'},
+      choosePrompt: 'اختاري مرحلتك ونبدأ',
+      startBtn:  'ابدئي رحلتي ←',
+      skip:      'أتفرج الأول',
+      emergency: ['⚠ طوارئ أو علامات خطر؟','اطلبي المساعدة الآن — الأرقام وعلامات الخطر']
     }
   };
 
@@ -62,7 +68,10 @@
       b.classList.toggle('active', b.dataset.wizLang === lang);
     });
     // Update text content
+    if (el('wiz-headline'))   el('wiz-headline').innerHTML     = d.headline + '<em>' + d.headlineEm + '</em>';
     if (el('wiz-subtitle'))   el('wiz-subtitle').textContent   = d.subtitle;
+    if (el('wiz-promise') && d.promise) el('wiz-promise').innerHTML = d.promise.map(t=>'<span>'+t+'</span>').join('');
+    if (el('wiz-value'))      el('wiz-value').textContent      = d.value || '';
     if (el('wiz-question'))   el('wiz-question').textContent   = d.question;
     ['cycle','pregnancy','postpartum','perimenopause'].forEach(s => {
       if (el('wsl-'+s)) el('wsl-'+s).textContent = d.labels[s]   || '';
@@ -73,6 +82,8 @@
     if (startText) startText.textContent = wizSelected ? d.startBtn : d.choosePrompt;
     const skip = el('wiz-skip');
     if (skip) skip.textContent = d.skip;
+    const em = el('wiz-emergency');
+    if (em && d.emergency) em.innerHTML = '<strong>' + d.emergency[0] + '</strong><span>' + d.emergency[1] + '</span>';
     // Update dir
     const wizard = el('wf-wizard');
     if (wizard) wizard.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -149,6 +160,7 @@
 
   // ── Wizard event listeners ───────────────────────────────────────
   document.addEventListener('click', function(e) {
+    if (e.target.closest('#wiz-emergency')) { state.wizardComplete = true; hideWizard(); return; }
     // Stage selection buttons
     const stageBtn = e.target.closest('[data-wiz-stage]');
     if (stageBtn) { selectWizStage(stageBtn.dataset.wizStage); return; }

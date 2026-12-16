@@ -1,4 +1,4 @@
-/* Women & Families 2026.11.08-r25 | js/22-reminders.js
+/* Women & Families 2026.12.16-r26 | js/22-reminders.js
    Reminders and milestones: appointment alerts, antenatal and postpartum milestones, supplement reminders.
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */
@@ -377,6 +377,9 @@ function remStageKey() {
   if (j === 'postpartum' || state.stage === 'postpartum') return 'postpartum';
   if (j === 'breastfeeding' || state.stage === 'breastfeeding') return 'breastfeeding';
   if (j === 'fertility' || state.stage === 'prep' || state.stage === 'fertility') return 'prep';
+  // Wizard/app stage is 'perimenopause', journey stage is 'menopause':
+  // both must reach the menopause weekly focus, not the general one.
+  if (j === 'menopause' || j === 'perimenopause' || state.stage === 'perimenopause' || state.stage === 'menopause') return 'menopause';
   return j || state.stage || 'general';
 }
 
@@ -405,10 +408,18 @@ const WEEKLY_FOCUS = {
      'الألم اللي بيوقف يومك يستاهل كلام مع طبيبة. مش لازم تتحمليه وخلاص.']
   ],
   menopause: [
-    ['Hot flushes, sleep and mood can change week to week. Your notes help your doctor help you.',
-     'الهبّات الساخنة والنوم والمزاج ممكن يتغيروا كل أسبوع. ملاحظاتك بتساعد طبيبتك تساعدك.'],
-    ['Bone health matters now: movement, vitamin D and calcium are worth a conversation.',
-     'صحة العظام مهمة دلوقتي: الحركة وفيتامين د والكالسيوم يستاهلوا كلام.']
+    ['Hot flushes and night sweats are common, and treatment can help if they affect your life. Note what triggers yours — your notes help your doctor help you.',
+     'الهبّات السخنة والتعرق بالليل شائعين، وفي علاج ممكن يساعد لو بيأثروا على حياتك. دوّني إيه بيحرّكهم — ملاحظاتك بتساعد طبيبتك تساعدك.'],
+    ['Broken sleep and low mood often travel with menopause. A cooler room and a regular sleep routine can help; persistent low mood or anxiety deserves care in its own right, not just “hormones”.',
+     'النوم المتقطع والمزاج الواطي بييجوا كتير مع انقطاع الطمث. أوضة أبرد وروتين نوم ثابت ممكن يساعدوا؛ والمزاج الواطي أو القلق لو استمر يستاهل رعاية لوحده، مش بس «هرمونات».'],
+    ['Bone health matters now: bones weaken faster after menopause. Movement with weight-bearing and resistance exercise, vitamin D and calcium are worth a conversation.',
+     'صحة العظام مهمة دلوقتي: العظام بتضعف أسرع بعد انقطاع الطمث. الحركة وتمارين تحميل الوزن والمقاومة وفيتامين د والكالسيوم يستاهلوا كلام.'],
+    ['Heart health matters after menopause too: know your blood pressure and cholesterol, keep moving, and do not smoke. Ask which checks you need.',
+     'صحة القلب مهمة بعد انقطاع الطمث برضه: اعرفي ضغطك والكوليسترول، واتحركي، وبلاش تدخين. اسألي عن الفحوص اللي تحتاجيها.'],
+    ['Vaginal dryness, soreness and urinary urgency are common and treatable — moisturisers, lubricant and local vaginal oestrogen are options to discuss. You do not have to just bear it.',
+     'جفاف المهبل والوجع وإلحاح البول شائعين وليهم علاج — المرطبات والمزلقات والإستروجين المهبلي الموضعي خيارات تناقشيها. مش لازم تتحمليهم وخلاص.'],
+    ['Any bleeding after menopause — even once, or only spotting — needs urgent assessment. Do not wait to see whether it happens again.',
+     'أي نزف بعد انقطاع الطمث — ولو مرة واحدة أو مجرد نقاط — يحتاج تقييم عاجل. ما تستنيش تشوفي هيتكرر ولا لأ.']
   ]
 };
 function weeklyFocus(key) {
@@ -469,6 +480,11 @@ function todayCard() {
       body = postpartumNormal(daysPP)[l];
       const m = POSTPARTUM_SCHEDULE.find(function(x) { return x.days >= daysPP; });
       if (m) nextLine = T('Coming up (UK schedule): ', 'اللي جاي (جدول بريطانيا): ') + m[l ? 'ar' : 'en'];
+    } else if (key === 'menopause') {
+      title = T('Menopause & beyond — this week', 'انقطاع الطمث وما بعده — الأسبوع ده');
+      body = weeklyFocus(key)[l];
+      nextLine = '<a href="#topic-menopause-care">' + esc(T('Menopause guide: flushes, sleep, bones & heart', 'دليل انقطاع الطمث: هبّات ونوم وعظام وقلب')) + '</a>' +
+        '<br><strong>' + esc(T('Any bleeding after menopause needs urgent assessment — even once, or only spotting.', 'أي نزف بعد انقطاع الطمث يحتاج تقييم عاجل — ولو مرة واحدة أو مجرد نقاط.')) + '</strong>';
     } else if (key === 'pregnancy') {
       body = T('Add your due date and this space will show your week, what is normal, and what is coming next.',
         'ضيفي تاريخ ولادتك المتوقع، والمكان ده هيورّيكي أسبوعك وإيه الطبيعي وإيه اللي جاي.');

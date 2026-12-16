@@ -1,4 +1,4 @@
-/* Women & Families 2026.11.08-r25 | js/18-wizard.js
+/* Women & Families 2026.12.16-r26 | js/18-wizard.js
    Welcome wizard (own closure).
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */
@@ -15,24 +15,24 @@
   // ── Wizard strings (bilingual, self-contained) ──────────────────
   const WIZ = {
     en: {
-      headline: 'Your body, your questions…', headlineEm: 'clear answers that reassure you', subtitle: 'From planning a pregnancy to life after birth — everything you need in one place.',
+      headline: 'Your body, your questions…', headlineEm: 'clear answers that reassure you', subtitle: 'From planning a pregnancy to menopause and beyond — everything you need in one place.',
       promise:   ['🔒 Private — no account','Free','Works offline'],
       value:     'What’s normal this week · gentle reminders · questions ready for your doctor',
       question:  'Where are you in your journey?',
-      labels:    {cycle:'Planning a pregnancy', pregnancy:'I’m pregnant', postpartum:'After birth', perimenopause:'My health & contraception'},
-      subs:      {cycle:'Track your cycle or plan a pregnancy', pregnancy:'Week by week: what’s normal?', postpartum:'Your recovery & your baby’s feeding', perimenopause:'Body changes, calmly explained'},
+      labels:    {cycle:'Planning a pregnancy', pregnancy:'I’m pregnant', postpartum:'After birth', perimenopause:'Menopause & beyond'},
+      subs:      {cycle:'Track your cycle or plan a pregnancy', pregnancy:'Week by week: what’s normal?', postpartum:'Your recovery & your baby’s feeding', perimenopause:'Hot flushes, sleep, bones & heart'},
       choosePrompt: 'Tap your stage to begin',
       startBtn:  'Start my journey →',
       skip:      'Explore first',
       emergency: ['⚠ Emergency or warning signs?','Get help now — numbers & warning signs']
     },
     ar: {
-      headline: 'جسمك وأسئلتك…', headlineEm: 'إجابات واضحة تطمّنك', subtitle: 'من التخطيط للحمل لما بعد الولادة، كل اللي تحتاجيه في مكان واحد.',
+      headline: 'جسمك وأسئلتك…', headlineEm: 'إجابات واضحة تطمّنك', subtitle: 'من التخطيط للحمل لانقطاع الطمث وما بعده، كل اللي تحتاجيه في مكان واحد.',
       promise:   ['🔒 خصوصية — من غير حساب','مجاني','يشتغل من غير نت'],
       value:     'إيه الطبيعي الأسبوع ده · تذكيرات لطيفة · أسئلتك جاهزة لطبيبتك',
       question:  'إنتِ في أي مرحلة دلوقتي؟',
-      labels:    {cycle:'بخطط لحمل', pregnancy:'حامل', postpartum:'بعد الولادة', perimenopause:'صحتي ومنع الحمل'},
-      subs:      {cycle:'تحضير ومتابعة تبويض', pregnancy:'أسبوع بأسبوع بهدوء', postpartum:'تعافٍ ورضاعة ودعم', perimenopause:'خيارات واضحة وآمنة'},
+      labels:    {cycle:'بخطط لحمل', pregnancy:'حامل', postpartum:'بعد الولادة', perimenopause:'انقطاع الطمث وما بعده'},
+      subs:      {cycle:'تحضير ومتابعة تبويض', pregnancy:'أسبوع بأسبوع بهدوء', postpartum:'تعافٍ ورضاعة ودعم', perimenopause:'هبّات سخنة ونوم وعظام وقلب'},
       choosePrompt: 'اختاري مرحلتك ونبدأ',
       startBtn:  'ابدئي رحلتي ←',
       skip:      'أتفرج الأول',
@@ -126,6 +126,9 @@
     // Map wizard stage to app stage
     const appStage = WIZ_STAGE_MAP[stageId] || stageId;
     state.stage = appStage;
+    // The journey/home/today stage id for this chapter is 'menopause';
+    // without this the menopause choice never showed as her chosen chapter.
+    if (appStage === 'perimenopause') state.journeyStage = 'menopause';
     state.wizardComplete = true;
     // Also update app lang to wizard lang if different
     if (wizLang !== state.lang) {

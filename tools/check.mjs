@@ -83,15 +83,17 @@ for (const l of locs) {
 
 // 7. PRIVACY GUARD. The privacy page is a specification; this section enforces it.
 //    If a change here is intentional, update the privacy page in the same change, then update the lists below.
-//    Allowed: the three localStorage keys below, user-initiated sharing (navigator.share), the service worker's own fetches.
+//    Allowed: the four localStorage keys below, user-initiated sharing (navigator.share), the service worker's own fetches.
 // Passport data lives in IndexedDB (database 'wf-passport-v1'), AES-GCM encrypted with a
-// key derived from the woman's passphrase (PBKDF2, 210000 iterations). Nothing here is
+// key derived from the woman's passphrase (PBKDF2, 600000 iterations; older 210000-iteration
+// blobs are migrated on unlock). Nothing here is
 // enforceable by static analysis — js/26-passport.js is the one file allowed to touch
 // indexedDB, and any change to it needs a human security review, not just this check.
 const ALLOWED_STORAGE_KEYS = new Set([
   'wf-companion-prototype-v1', // saved plan, only when device saving is on
   'wf-reminders-v1',           // dismissed reminders, only when device saving is on
   'wf-install-v1',             // one note: install prompt closed, snoozed or installed
+  'wf-usage-v1',               // opt-in on-device usage counter only: general section open counts, no health content, dates or identifiers, never sent anywhere
 ]);
 const ALLOWED_RESOURCE_HOSTS = new Set(['public.ob-gyn-pharma.com']);   // scripts, styles, images, fonts must come from our own origin
 const FORBIDDEN_API = [

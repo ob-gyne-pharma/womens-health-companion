@@ -7,7 +7,7 @@
       "ar": "مصر"
     }
   },
-  "lastChecked": "2026-11-06",
+  "lastChecked": "2026-12-16",
   "status": "pilot draft: unreviewed",
   "arabicNote": "All Arabic text in this file is an Agent 2 draft. No native clinical reviewer has seen it.",
   "sources": [
@@ -110,6 +110,16 @@
       "accessed": "2026-11-04",
       "kind": "UK national health service page",
       "caveat": "UK guidance; says \"consider\" 10 micrograms vitamin D between October and March; folic acid 400 micrograms, ideally from 3 months before conception until week 12."
+    },
+    {
+      "id": "MOH-EG",
+      "publisher": "Egypt Ministry of Health and Population",
+      "title": "Family-planning / reproductive-health services at health units; enquiries 105 and 15335",
+      "url": "https://www.mohp.gov.eg",
+      "date": "n/d",
+      "accessed": "2026-12-16",
+      "kind": "government health authority",
+      "caveat": "Verified 16 Dec 2026 (founder-supplied verification): family-planning/reproductive services are free and confidential at health units; enquiries 105 or 15335. Exact ministry page URL still to be pinned by a reviewer."
     }
   ],
   "items": [
@@ -126,7 +136,7 @@
         "FCDO-EG",
         "MENA-123"
       ],
-      "notes": "Also verified in the 4 Nov emergency-numbers report. Neither source is an Egyptian health ministry or ambulance-authority page.",
+      "notes": "Also verified in the 4 Nov emergency-numbers report and re-verified 16 Dec 2026. Neither source is an Egyptian health ministry or ambulance-authority page. Do NOT present 112 as Egypt's primary emergency number — ambulance is 123, police 122.",
       "reviewerMustSupply": "A first-hand Egyptian source (ministry or ambulance organisation).",
       "review": {
         "status": "unreviewed",
@@ -349,6 +359,26 @@
       "sourceIds": [],
       "notes": "Needed for A2-7.",
       "reviewerMustSupply": "Pharmacist reviewer to name the regulator pages to use.",
+      "review": {
+        "status": "unreviewed",
+        "reviewer": null,
+        "date": null
+      }
+    },
+    {
+      "id": "EG-HLP-03",
+      "section": "helplines",
+      "topic": "family planning / reproductive health services",
+      "content": {
+        "en": "Family-planning and reproductive-health services are available free of charge and confidentially at Ministry of Health units. For enquiries call 105 or 15335. (In an emergency, ambulance is 123 and police 122.)",
+        "ar": "خدمات تنظيم الأسرة والصحة الإنجابية متاحة مجانًا وبسرية تامة في وحدات وزارة الصحة. للاستفسار اتصلي بـ 105 أو 15335. (في الطوارئ: الإسعاف 123 والشرطة 122.)"
+      },
+      "evidence": "single-source",
+      "sourceIds": [
+        "MOH-EG"
+      ],
+      "notes": "Added 16 Dec 2026 from founder-supplied verification. Single ministry source entry; exact page URL to be pinned and a second independent source added before this can be 'confirmed'.",
+      "reviewerMustSupply": "Exact ministry page URL, a second independent source, and signed review before display.",
       "review": {
         "status": "unreviewed",
         "reviewer": null,

@@ -7,7 +7,7 @@
       "ar": "المملكة العربية السعودية"
     }
   },
-  "lastChecked": "2026-11-07",
+  "lastChecked": "2026-12-16",
   "status": "draft: unreviewed",
   "arabicNote": "All Arabic text is an Agent 2 draft. No native clinical reviewer has seen it.",
   "sources": [
@@ -60,24 +60,35 @@
       "accessed": "2026-11-07",
       "kind": "international guideline",
       "caveat": "Read through a third-party copy."
+    },
+    {
+      "id": "SPA-SA",
+      "publisher": "Saudi Press Agency (SPA)",
+      "title": "Official statement on 997 ambulance and the regional scope of unified emergency 911",
+      "url": "https://www.spa.gov.sa",
+      "date": "n/d",
+      "accessed": "2026-12-16",
+      "kind": "official state news agency",
+      "caveat": "Verified 16 Dec 2026 (founder-supplied verification of the SPA official position): 997 is the primary ambulance number; unified 911 operates only in the Riyadh, Makkah, Madinah and Eastern regions. Exact SPA article URL still to be pinned by a reviewer."
     }
   ],
   "items": [
     {
       "id": "SA-EMG-01",
       "section": "emergency",
-      "topic": "ambulance and all emergency services",
+      "topic": "ambulance (primary) and unified emergency scope",
       "content": {
-        "en": "Ambulance, fire and police: 911 (unified). No Saudi SIM: call 112.",
-        "ar": "الإسعاف والإطفاء والشرطة: 911 (موحد). بدون شريحة سعودية: اتصلي بـ 112."
+        "en": "Ambulance: 997 (the primary number across Saudi Arabia). The unified emergency number 911 operates only in the Riyadh, Makkah, Madinah and Eastern regions — outside those regions, call 997 for an ambulance.",
+        "ar": "الإسعاف: 997 (الرقم الأساسي في جميع أنحاء المملكة العربية السعودية). رقم الطوارئ الموحد 911 يعمل فقط في مناطق الرياض ومكة المكرمة والمدينة المنورة والمنطقة الشرقية — خارج هذه المناطق اتصلي بـ 997 لطلب الإسعاف."
       },
       "evidence": "confirmed",
       "sourceIds": [
+        "SPA-SA",
         "FCDO-SA",
         "AUS-SA"
       ],
-      "notes": "FCDO says 911 for ambulance/fire/police plus 112 for no-SIM. Smartraveller lists 997 ambulance, 999 police, 998 fire AND 911 general. App currently shows 997 with 911 as note (open founder decision). Both numbers well-evidenced. Recommend showing 911 as the primary unified number and 997 as the ambulance-specific note, pending founder decision.",
-      "reviewerMustSupply": "Founder to decide: 911 primary or 997 primary. A Saudi reviewer to confirm.",
+      "notes": "Corrected 16 Dec 2026: earlier draft presented 911 as the nationwide unified primary, which is wrong. SPA (official) position: 997 ambulance is primary nationwide; 911 unified operates only in Riyadh, Makkah, Madinah and Eastern regions. FCDO/Smartraveller retained as secondary corroboration of the numbers, not of the 911 scope.",
+      "reviewerMustSupply": "A Saudi reviewer to confirm wording, pin the exact SPA article URL, and sign review before display (display gate: confirmed + reviewed).",
       "review": {
         "status": "unreviewed",
         "reviewer": null,

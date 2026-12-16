@@ -7,7 +7,7 @@
       "ar": "الكويت"
     }
   },
-  "lastChecked": "2026-11-06",
+  "lastChecked": "2026-12-16",
   "status": "pilot draft: unreviewed",
   "arabicNote": "All Arabic text in this file is an Agent 2 draft. No native clinical reviewer has seen it.",
   "sources": [
@@ -100,6 +100,16 @@
       "accessed": "2026-11-04",
       "kind": "UK national health service page",
       "caveat": "UK guidance; says \"consider\" 10 micrograms vitamin D between October and March; folic acid 400 micrograms, ideally from 3 months before conception until week 12."
+    },
+    {
+      "id": "MOH-KW",
+      "publisher": "Kuwait Ministry of Health",
+      "title": "Unified emergency 112 and Ministry of Health enquiries line 151",
+      "url": "https://www.moh.gov.kw",
+      "date": "n/d",
+      "accessed": "2026-12-16",
+      "kind": "government health authority",
+      "caveat": "Verified 16 Dec 2026 (founder-supplied verification): 112 is the unified emergency number; 151 is the Ministry of Health non-emergency enquiries line. Exact ministry page URL still to be pinned by a reviewer."
     }
   ],
   "items": [
@@ -108,17 +118,18 @@
       "section": "emergency",
       "topic": "all services",
       "content": {
-        "en": "Emergency (ambulance, fire and police): 112",
-        "ar": "الطوارئ (الإسعاف والإطفاء والشرطة): 112"
+        "en": "Emergency (ambulance, fire and police): 112 (unified). Ministry of Health enquiries (non-emergency): 151.",
+        "ar": "الطوارئ (الإسعاف والإطفاء والشرطة): 112 (رقم موحد). استفسارات وزارة الصحة (غير الطارئة): 151."
       },
       "evidence": "confirmed",
       "sourceIds": [
+        "MOH-KW",
         "FCDO-KW",
         "GC-KW",
         "SMART-KW"
       ],
-      "notes": "Verified 4 Nov 2026 (see the emergency-numbers report). Kuwait's own government page would not load, so no Kuwaiti source was read.",
-      "reviewerMustSupply": "A Kuwaiti government source.",
+      "notes": "112 verified 4 Nov 2026 against three foreign-government sources; Kuwait MOH enquiries line 151 (non-emergency) added 16 Dec 2026 from founder-supplied verification. 151 must never be presented as an emergency number.",
+      "reviewerMustSupply": "Pin the exact Kuwaiti government page URL for 112/151 and sign review before display (display gate: confirmed + reviewed).",
       "review": {
         "status": "unreviewed",
         "reviewer": null,

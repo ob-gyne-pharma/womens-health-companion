@@ -1,4 +1,4 @@
-/* Women & Families 2026.11.08-r25 | js/26-passport.js
+/* Women & Families 2026.12.16-r26 | js/26-passport.js
    Personal health passport: encrypted local records (profile, allergies, medicines,
    conditions, procedures, pregnancies, investigations, family history) and an offline
    emergency card built from them.
@@ -8,8 +8,15 @@
    PRIVACY, in plain terms (keep this true — it is what FACTSHEET.md and the privacy page say):
    - Passport data never leaves this device. This file makes no network request.
    - It is stored in IndexedDB (database 'wf-passport-v1'), encrypted with AES-GCM. The key
-     is derived from a passphrase the woman chooses (PBKDF2-SHA256, 210000 iterations) — we
-     never store the passphrase itself, only a random salt alongside the ciphertext.
+     is derived from a passphrase the woman chooses (PBKDF2-SHA256, 600000 iterations) — we
+     never store the passphrase itself, only a random salt and the iteration count alongside
+     the ciphertext. Blobs written by older versions (210000 iterations, no stored count) are
+     still readable: they are decrypted at their original count and immediately re-encrypted
+     at 600000 on unlock, and on every save.
+   - Export is her choice: an encrypted export (AES-GCM, key from a passphrase she sets for
+     the file) is offered first; the plain JSON export warns and asks for confirmation first,
+     because anyone who gets that file can read it. "Delete everything" asks twice, then
+     deletes the encrypted blob from IndexedDB and deletes the database itself.
    - If she forgets her passphrase, the data cannot be recovered. There is no "reset
      password" — that would require storing something that unlocks it without her, which
      would defeat the point of encrypting it. This is stated to her before she sets it.
@@ -23,7 +30,8 @@
 /* ---------- 1. Encryption (AES-GCM, key from a passphrase via PBKDF2) -------------------- */
 
 const PASSPORT_DB = 'wf-passport-v1';
-const PBKDF2_ITERATIONS = 210000;
+const PBKDF2_ITERATIONS = 600000;
+const PBKDF2_LEGACY_ITERATIONS = 210000;   /* blobs written before the count was stored with the blob */
 const LOCK_AFTER_MS = 5 * 60 * 1000;
 
 function cryptoAvailable() {
@@ -60,25 +68,31 @@ function idbDelete(db, key) {
   });
 }
 
-async function deriveKey(passphrase, saltBytes) {
+function blobIterations(blob) {
+  /* The count stored with the blob; legacy blobs have none and were written at 210000.
+     A tampered count is bounded so a corrupt blob cannot hang the device deriving a key. */
+  const n = blob && blob.iterations;
+  return (Number.isInteger(n) && n >= 1 && n <= 2000000) ? n : PBKDF2_LEGACY_ITERATIONS;
+}
+async function deriveKey(passphrase, saltBytes, iterations) {
   const enc = new TextEncoder();
   const base = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt: saltBytes, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt: saltBytes, iterations: iterations || PBKDF2_ITERATIONS, hash: 'SHA-256' },
     base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
   );
 }
 async function encryptPassport(obj, passphrase) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(passphrase, salt);
+  const key = await deriveKey(passphrase, salt, PBKDF2_ITERATIONS);
   const pt = new TextEncoder().encode(JSON.stringify(obj));
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, pt);
-  return { v: 1, salt: Array.from(salt), iv: Array.from(iv), ct: Array.from(new Uint8Array(ct)) };
+  return { v: 2, kdf: 'PBKDF2-SHA256', iterations: PBKDF2_ITERATIONS, salt: Array.from(salt), iv: Array.from(iv), ct: Array.from(new Uint8Array(ct)) };
 }
 async function decryptPassport(blob, passphrase) {
   const salt = new Uint8Array(blob.salt), iv = new Uint8Array(blob.iv), ct = new Uint8Array(blob.ct);
-  const key = await deriveKey(passphrase, salt);
+  const key = await deriveKey(passphrase, salt, blobIterations(blob));
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);   /* throws on wrong passphrase or tampering (GCM auth tag) */
   return JSON.parse(new TextDecoder().decode(pt));
 }
@@ -110,7 +124,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && ppU
 async function ppExists() {
   if (ppHasData !== null) return ppHasData;
   if (!cryptoAvailable()) return (ppHasData = false);
-  try { const db = await openPassportDB(); ppHasData = !!(await idbGet(db, 'passport')); }
+  try { const db = await openPassportDB(); ppHasData = !!(await idbGet(db, 'passport')); db.close(); }
   catch (e) { ppHasData = false; }
   return ppHasData;
 }
@@ -119,27 +133,112 @@ async function ppCreate(passphrase) {
   const data = emptyPassport();
   const db = await openPassportDB();
   await idbPut(db, 'passport', await encryptPassport(data, passphrase));
+  db.close();
   ppUnlocked = data; ppPassphrase = passphrase; ppHasData = true;
   ppArmAutoLock();
 }
 async function ppUnlock(passphrase) {
   const db = await openPassportDB();
   const blob = await idbGet(db, 'passport');
-  if (!blob) throw new Error('no-passport');
+  if (!blob) { db.close(); throw new Error('no-passport'); }
   const data = await decryptPassport(blob, passphrase);   /* throws OperationError on wrong passphrase */
   ppUnlocked = data; ppPassphrase = passphrase;
+  /* Safe migration: a blob written at the old iteration count is re-encrypted at the
+     current count now that the passphrase is known to be right. If this write fails the
+     passport still opens, and the next save re-encrypts at the current count anyway. */
+  if (blobIterations(blob) !== PBKDF2_ITERATIONS) {
+    try { await idbPut(db, 'passport', await encryptPassport(data, passphrase)); } catch (e) {}
+  }
+  db.close();
   ppArmAutoLock();
   return data;
 }
 async function ppSave() {
   if (!ppUnlocked || !ppPassphrase) throw new Error('locked');
   const db = await openPassportDB();
-  await idbPut(db, 'passport', await encryptPassport(ppUnlocked, ppPassphrase));
+  await idbPut(db, 'passport', await encryptPassport(ppUnlocked, ppPassphrase));   /* always the current iteration count */
+  db.close();
 }
+let ppSuppressGateOnce = false;   /* after delete-all, do not bounce straight into the create-passphrase gate */
 async function ppDeleteEverything() {
-  ppLock();
-  try { const db = await openPassportDB(); await idbDelete(db, 'passport'); } catch (e) {}
+  ppUnlocked = null; ppPassphrase = null; ppEditing = null;
+  if (ppLockTimer) { clearTimeout(ppLockTimer); ppLockTimer = null; }
+  try {
+    const db = await openPassportDB();
+    await idbDelete(db, 'passport');   /* the encrypted blob itself is gone first */
+    db.close();
+  } catch (e) {}
+  /* Then delete the whole database. If another open connection blocks that, the blob
+     deletion above has already removed the data; the empty database is removed later. */
+  await new Promise(resolve => {
+    try {
+      const req = indexedDB.deleteDatabase(PASSPORT_DB);
+      req.onsuccess = req.onerror = req.onblocked = () => resolve();
+    } catch (e) { resolve(); }
+  });
   ppHasData = false;
+  ppSuppressGateOnce = true;
+  navigate('passport');
+  setTimeout(() => { ppSuppressGateOnce = false; }, 1000);
+}
+
+/* ---------- 2b. Export (encrypted by default choice; plain only after a warning) --------- */
+
+function ppExportPayload() {
+  return { resourceType: 'Bundle', type: 'collection', exportedAt: new Date().toISOString(), profile: ppUnlocked.profile, entry: ppUnlocked.records };
+}
+function ppDownloadJson(filename, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function ppExportPlain() {
+  const ok = window.confirm(T(
+    'This file will NOT be encrypted. Anyone who gets it can read your whole passport. Download it anyway?',
+    'هذا الملف لن يكون مُشفّراً. أي شخص يحصل عليه يمكنه قراءة خطتكِ الصحية كاملة. هل تريدين تنزيله رغم ذلك؟'));
+  if (!ok) return;
+  ppDownloadJson('my-health-passport.json', ppExportPayload());
+}
+function ppExportPassphrase() {
+  return new Promise(resolve => {
+    const box = document.createElement('div');
+    box.id = 'pp-export-gate';
+    box.className = 'install-modal';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'pp-export-title');
+    box.innerHTML = '<div class="install-sheet pp-sheet" dir="' + (state.lang === 'ar' ? 'rtl' : 'ltr') + '">' +
+      '<h2 id="pp-export-title">' + esc1(T('Encrypted export', 'تصدير مُشفّر')) + '</h2>' +
+      '<p class="small">' + esc1(T('Choose a passphrase of at least 12 characters for this file. You will need it to open the file later — if you forget it, the file cannot be opened.', 'اختاري عبارة مرور لا تقل عن 12 حرفاً لهذا الملف. ستحتاجينها لفتح الملف لاحقاً — إذا نسيتِها، لا يمكن فتح الملف.')) + '</p>' +
+      '<input type="password" id="pp-export-pass" autocomplete="new-password" minlength="12" class="pp-input" aria-label="' + esc1(T('Export passphrase', 'عبارة مرور التصدير')) + '">' +
+      '<input type="password" id="pp-export-pass2" autocomplete="new-password" minlength="12" class="pp-input" aria-label="' + esc1(T('Confirm export passphrase', 'تأكيد عبارة مرور التصدير')) + '" placeholder="' + esc1(T('Confirm passphrase', 'تأكيد عبارة المرور')) + '">' +
+      '<p id="pp-export-err" class="pp-err" role="alert" hidden></p>' +
+      '<button type="button" id="pp-export-go" class="install-go install-wide">' + esc1(T('Download encrypted file', 'تنزيل الملف المُشفّر')) + '</button>' +
+      '<button type="button" id="pp-export-cancel" class="install-later install-wide">' + esc1(T('Cancel', 'إلغاء')) + '</button></div>';
+    document.body.appendChild(box);
+    document.getElementById('pp-export-pass').focus();
+    const close = (val) => { box.remove(); resolve(val); };
+    const go = () => {
+      const p1 = document.getElementById('pp-export-pass').value;
+      const p2 = document.getElementById('pp-export-pass2').value;
+      const err = (msg) => { const e = document.getElementById('pp-export-err'); if (e) { e.textContent = msg; e.hidden = false; } };
+      if (p1.length < 12) { err(T('Use at least 12 characters.', 'استخدمي 12 حرفاً على الأقل.')); return; }
+      if (p1 !== p2) { err(T('The two entries do not match.', 'الإدخالان غير متطابقين.')); return; }
+      close(p1);
+    };
+    document.getElementById('pp-export-go').addEventListener('click', go);
+    document.getElementById('pp-export-cancel').addEventListener('click', () => close(null));
+    box.addEventListener('keydown', e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') close(null); });
+  });
+}
+async function ppExportEncrypted() {
+  const passphrase = await ppExportPassphrase();
+  if (!passphrase) return;
+  const blob = await encryptPassport(ppExportPayload(), passphrase);
+  ppDownloadJson('my-health-passport-encrypted.json', {
+    format: 'wf-passport-encrypted-export', v: 1, exportedAt: new Date().toISOString(),
+    kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: blob.iterations, salt: blob.salt },
+    cipher: { name: 'AES-GCM', iv: blob.iv }, ct: blob.ct
+  });
 }
 
 /* ---------- 3. Record schema (default fields — Agent 2 to review wording and sources) ---- */
@@ -303,8 +402,12 @@ function passportPage() {
     html += '<button type="button" class="pp-add" data-pp-add="' + esc1(cat) + '">+ ' + esc1(T('Add', 'إضافة')) + '</button></section>';
   });
   html += '<section class="panel spaced"><h2>' + esc1(T('Export', 'تصدير')) + '</h2><p class="small">' +
-    esc1(T('Download everything below as a FHIR-style file, for your own records or to bring to a clinician. It is not sent anywhere automatically.', 'نزّلي كل ما تحت بصيغة قريبة من FHIR لسجلاتكِ الخاصة أو لإحضارها لطبيبة. لا يُرسل تلقائياً إلى أي جهة.')) +
-    '</p><button type="button" class="install-later" data-pp-export>' + esc1(T('Download JSON', 'تنزيل JSON')) + '</button></section>';
+    esc1(T('Download everything below as a FHIR-style file, for your own records or to bring to a clinician. It is not sent anywhere automatically. The encrypted file is the safer choice: it can only be opened with a passphrase you set for it. The plain JSON file is not encrypted — anyone who gets it can read it.', 'نزّلي كل ما تحت بصيغة قريبة من FHIR لسجلاتكِ الخاصة أو لإحضارها لطبيبة. لا يُرسل تلقائياً إلى أي جهة. الملف المُشفّر هو الخيار الأكثر أماناً: لا يمكن فتحه إلا بعبارة مرور تضعينها له. ملف JSON العادي غير مُشفّر — أي شخص يحصل عليه يمكنه قراءته.')) +
+    '</p><button type="button" class="install-go" data-pp-export-encrypted>' + esc1(T('Download encrypted file', 'تنزيل ملف مُشفّر')) + '</button> ' +
+    '<button type="button" class="install-later" data-pp-export>' + esc1(T('Download unencrypted JSON', 'تنزيل JSON غير مُشفّر')) + '</button></section>';
+  html += '<section class="panel spaced"><h2>' + esc1(T('Delete everything', 'حذف كل شيء')) + '</h2><p class="small">' +
+    esc1(T('Permanently delete your passport from this device. This cannot be undone.', 'احذفي خطتكِ الصحية نهائياً من هذا الجهاز. لا يمكن التراجع عن هذا.')) +
+    '</p><button type="button" class="install-later" data-pp-delete-all>' + esc1(T('Delete my passport', 'حذف خطتي الصحية')) + '</button></section>';
   html += '<div class="notice small">' + esc1(T('There is no "forgot passphrase" option. If you lose your passphrase, this data cannot be recovered.', 'لا يوجد خيار «نسيت عبارة المرور». إذا فقدتِها، لا يمكن استرجاع هذه البيانات.')) + '</div>';
   return html;
 }
@@ -358,11 +461,12 @@ document.addEventListener('click', async e => {
   const edit = t.closest('[data-pp-edit]');
   if (edit) { const [cat, id] = edit.getAttribute('data-pp-edit').split('|'); ppEditing = { category: cat, id }; navigate('passport'); return; }
   if (t.closest('[data-pp-cancel]')) { ppEditing = null; navigate('passport'); return; }
-  if (t.closest('[data-pp-export]')) {
-    const blob = new Blob([JSON.stringify({ resourceType: 'Bundle', type: 'collection', exportedAt: new Date().toISOString(), profile: ppUnlocked.profile, entry: ppUnlocked.records }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-health-passport.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  if (t.closest('[data-pp-export]')) { if (ppUnlocked) ppExportPlain(); return; }
+  if (t.closest('[data-pp-export-encrypted]')) { if (ppUnlocked) await ppExportEncrypted(); return; }
+  if (t.closest('[data-pp-delete-all]')) {
+    if (!window.confirm(T('Delete your whole passport from this device? Every record in it will be permanently deleted.', 'هل تريدين حذف خطتكِ الصحية كاملة من هذا الجهاز؟ ستُحذف كل سجلاتها نهائياً.'))) return;
+    if (!window.confirm(T('Are you sure? This cannot be undone, and there is no copy anywhere else to restore from.', 'هل أنتِ متأكدة؟ لا يمكن التراجع عن هذا، ولا توجد نسخة في أي مكان آخر للاسترجاع منها.'))) return;
+    await ppDeleteEverything();
     return;
   }
   if (t.closest('[data-pp-print]')) { window.print(); return; }
@@ -387,7 +491,7 @@ document.addEventListener('change', async e => {
 /* Arriving on #passport or #emergency-card while locked opens the gate automatically. */
 let ppGateOpenInFlight = false;
 async function ppMaybeGate() {
-  if ((page !== 'passport' && page !== 'emergency-card') || ppUnlocked || ppGateOpenInFlight) return;
+  if ((page !== 'passport' && page !== 'emergency-card') || ppUnlocked || ppGateOpenInFlight || ppSuppressGateOnce) return;
   if (document.getElementById('pp-gate')) return;
   ppGateOpenInFlight = true;
   await ppExists();

@@ -389,7 +389,7 @@ const COUNTRY_DATA = {
         "ar": "مصر"
       }
     },
-    "lastChecked": "2026-11-06",
+    "lastChecked": "2026-12-16",
     "status": "pilot draft: unreviewed",
     "arabicNote": "All Arabic text in this file is an Agent 2 draft. No native clinical reviewer has seen it.",
     "sources": [
@@ -492,6 +492,16 @@ const COUNTRY_DATA = {
         "accessed": "2026-11-04",
         "kind": "UK national health service page",
         "caveat": "UK guidance; says \"consider\" 10 micrograms vitamin D between October and March; folic acid 400 micrograms, ideally from 3 months before conception until week 12."
+      },
+      {
+        "id": "MOH-EG",
+        "publisher": "Egypt Ministry of Health and Population",
+        "title": "Family-planning / reproductive-health services at health units; enquiries 105 and 15335",
+        "url": "https://www.mohp.gov.eg",
+        "date": "n/d",
+        "accessed": "2026-12-16",
+        "kind": "government health authority",
+        "caveat": "Verified 16 Dec 2026 (founder-supplied verification): family-planning/reproductive services are free and confidential at health units; enquiries 105 or 15335. Exact ministry page URL still to be pinned by a reviewer."
       }
     ],
     "items": [
@@ -508,7 +518,7 @@ const COUNTRY_DATA = {
           "FCDO-EG",
           "MENA-123"
         ],
-        "notes": "Also verified in the 4 Nov emergency-numbers report. Neither source is an Egyptian health ministry or ambulance-authority page.",
+        "notes": "Also verified in the 4 Nov emergency-numbers report and re-verified 16 Dec 2026. Neither source is an Egyptian health ministry or ambulance-authority page. Do NOT present 112 as Egypt's primary emergency number — ambulance is 123, police 122.",
         "reviewerMustSupply": "A first-hand Egyptian source (ministry or ambulance organisation).",
         "review": {
           "status": "unreviewed",
@@ -731,6 +741,26 @@ const COUNTRY_DATA = {
         "sourceIds": [],
         "notes": "Needed for A2-7.",
         "reviewerMustSupply": "Pharmacist reviewer to name the regulator pages to use.",
+        "review": {
+          "status": "unreviewed",
+          "reviewer": null,
+          "date": null
+        }
+      },
+      {
+        "id": "EG-HLP-03",
+        "section": "helplines",
+        "topic": "family planning / reproductive health services",
+        "content": {
+          "en": "Family-planning and reproductive-health services are available free of charge and confidentially at Ministry of Health units. For enquiries call 105 or 15335. (In an emergency, ambulance is 123 and police 122.)",
+          "ar": "خدمات تنظيم الأسرة والصحة الإنجابية متاحة مجانًا وبسرية تامة في وحدات وزارة الصحة. للاستفسار اتصلي بـ 105 أو 15335. (في الطوارئ: الإسعاف 123 والشرطة 122.)"
+        },
+        "evidence": "single-source",
+        "sourceIds": [
+          "MOH-EG"
+        ],
+        "notes": "Added 16 Dec 2026 from founder-supplied verification. Single ministry source entry; exact page URL to be pinned and a second independent source added before this can be 'confirmed'.",
+        "reviewerMustSupply": "Exact ministry page URL, a second independent source, and signed review before display.",
         "review": {
           "status": "unreviewed",
           "reviewer": null,
@@ -1277,7 +1307,7 @@ const COUNTRY_DATA = {
         "ar": "الكويت"
       }
     },
-    "lastChecked": "2026-11-06",
+    "lastChecked": "2026-12-16",
     "status": "pilot draft: unreviewed",
     "arabicNote": "All Arabic text in this file is an Agent 2 draft. No native clinical reviewer has seen it.",
     "sources": [
@@ -1370,6 +1400,16 @@ const COUNTRY_DATA = {
         "accessed": "2026-11-04",
         "kind": "UK national health service page",
         "caveat": "UK guidance; says \"consider\" 10 micrograms vitamin D between October and March; folic acid 400 micrograms, ideally from 3 months before conception until week 12."
+      },
+      {
+        "id": "MOH-KW",
+        "publisher": "Kuwait Ministry of Health",
+        "title": "Unified emergency 112 and Ministry of Health enquiries line 151",
+        "url": "https://www.moh.gov.kw",
+        "date": "n/d",
+        "accessed": "2026-12-16",
+        "kind": "government health authority",
+        "caveat": "Verified 16 Dec 2026 (founder-supplied verification): 112 is the unified emergency number; 151 is the Ministry of Health non-emergency enquiries line. Exact ministry page URL still to be pinned by a reviewer."
       }
     ],
     "items": [
@@ -1378,17 +1418,18 @@ const COUNTRY_DATA = {
         "section": "emergency",
         "topic": "all services",
         "content": {
-          "en": "Emergency (ambulance, fire and police): 112",
-          "ar": "الطوارئ (الإسعاف والإطفاء والشرطة): 112"
+          "en": "Emergency (ambulance, fire and police): 112 (unified). Ministry of Health enquiries (non-emergency): 151.",
+          "ar": "الطوارئ (الإسعاف والإطفاء والشرطة): 112 (رقم موحد). استفسارات وزارة الصحة (غير الطارئة): 151."
         },
         "evidence": "confirmed",
         "sourceIds": [
+          "MOH-KW",
           "FCDO-KW",
           "GC-KW",
           "SMART-KW"
         ],
-        "notes": "Verified 4 Nov 2026 (see the emergency-numbers report). Kuwait's own government page would not load, so no Kuwaiti source was read.",
-        "reviewerMustSupply": "A Kuwaiti government source.",
+        "notes": "112 verified 4 Nov 2026 against three foreign-government sources; Kuwait MOH enquiries line 151 (non-emergency) added 16 Dec 2026 from founder-supplied verification. 151 must never be presented as an emergency number.",
+        "reviewerMustSupply": "Pin the exact Kuwaiti government page URL for 112/151 and sign review before display (display gate: confirmed + reviewed).",
         "review": {
           "status": "unreviewed",
           "reviewer": null,
@@ -1925,7 +1966,7 @@ const COUNTRY_DATA = {
         "ar": "المملكة العربية السعودية"
       }
     },
-    "lastChecked": "2026-11-07",
+    "lastChecked": "2026-12-16",
     "status": "draft: unreviewed",
     "arabicNote": "All Arabic text is an Agent 2 draft. No native clinical reviewer has seen it.",
     "sources": [
@@ -1978,24 +2019,35 @@ const COUNTRY_DATA = {
         "accessed": "2026-11-07",
         "kind": "international guideline",
         "caveat": "Read through a third-party copy."
+      },
+      {
+        "id": "SPA-SA",
+        "publisher": "Saudi Press Agency (SPA)",
+        "title": "Official statement on 997 ambulance and the regional scope of unified emergency 911",
+        "url": "https://www.spa.gov.sa",
+        "date": "n/d",
+        "accessed": "2026-12-16",
+        "kind": "official state news agency",
+        "caveat": "Verified 16 Dec 2026 (founder-supplied verification of the SPA official position): 997 is the primary ambulance number; unified 911 operates only in the Riyadh, Makkah, Madinah and Eastern regions. Exact SPA article URL still to be pinned by a reviewer."
       }
     ],
     "items": [
       {
         "id": "SA-EMG-01",
         "section": "emergency",
-        "topic": "ambulance and all emergency services",
+        "topic": "ambulance (primary) and unified emergency scope",
         "content": {
-          "en": "Ambulance, fire and police: 911 (unified). No Saudi SIM: call 112.",
-          "ar": "الإسعاف والإطفاء والشرطة: 911 (موحد). بدون شريحة سعودية: اتصلي بـ 112."
+          "en": "Ambulance: 997 (the primary number across Saudi Arabia). The unified emergency number 911 operates only in the Riyadh, Makkah, Madinah and Eastern regions — outside those regions, call 997 for an ambulance.",
+          "ar": "الإسعاف: 997 (الرقم الأساسي في جميع أنحاء المملكة العربية السعودية). رقم الطوارئ الموحد 911 يعمل فقط في مناطق الرياض ومكة المكرمة والمدينة المنورة والمنطقة الشرقية — خارج هذه المناطق اتصلي بـ 997 لطلب الإسعاف."
         },
         "evidence": "confirmed",
         "sourceIds": [
+          "SPA-SA",
           "FCDO-SA",
           "AUS-SA"
         ],
-        "notes": "FCDO says 911 for ambulance/fire/police plus 112 for no-SIM. Smartraveller lists 997 ambulance, 999 police, 998 fire AND 911 general. App currently shows 997 with 911 as note (open founder decision). Both numbers well-evidenced. Recommend showing 911 as the primary unified number and 997 as the ambulance-specific note, pending founder decision.",
-        "reviewerMustSupply": "Founder to decide: 911 primary or 997 primary. A Saudi reviewer to confirm.",
+        "notes": "Corrected 16 Dec 2026: earlier draft presented 911 as the nationwide unified primary, which is wrong. SPA (official) position: 997 ambulance is primary nationwide; 911 unified operates only in Riyadh, Makkah, Madinah and Eastern regions. FCDO/Smartraveller retained as secondary corroboration of the numbers, not of the 911 scope.",
+        "reviewerMustSupply": "A Saudi reviewer to confirm wording, pin the exact SPA article URL, and sign review before display (display gate: confirmed + reviewed).",
         "review": {
           "status": "unreviewed",
           "reviewer": null,

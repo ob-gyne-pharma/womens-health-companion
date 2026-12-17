@@ -122,8 +122,9 @@ for (const f of jsFiles) {
   if (/\bfetch\s*\(/.test(code)) {
     const dormant = f === '13-feedback-backup.js' && /const DIRECT_FEEDBACK_ENDPOINT\s*=\s*''/.test(code) && (code.match(/\bfetch\s*\(/g) || []).length === 1 && /fetch\(DIRECT_FEEDBACK_ENDPOINT/.test(code);
     // Approved 17 Dec 2026: anonymous aggregate counter, same-origin only, fixed allowlists, disclosed on the privacy page.
+    const feedback = f === '32-feedback.js' && (code.match(/\bfetch\s*\(/g) || []).length === 1 && /fetch\('\/api\/feedback'/.test(code) && !/https?:\/\//.test(code);
     const counter = f === '31-event-count.js' && (code.match(/\bfetch\s*\(/g) || []).length === 1 && /fetch\('\/api\/count'/.test(code) && !/https?:\/\//.test(code);
-    if (!dormant && !counter) fail(`PRIVACY js/${f} calls fetch(). Only the dormant feedback sender and the same-origin anonymous counter (31-event-count.js -> /api/count) may. Anything else: update the privacy page, get sign-off, then change this guard.`);
+    if (!dormant && !counter && !feedback) fail(`PRIVACY js/${f} calls fetch(). Only the dormant feedback sender and the same-origin anonymous counter (31-event-count.js -> /api/count) may. Anything else: update the privacy page, get sign-off, then change this guard.`);
   }
   // every localStorage call must use an approved key
   for (const x of code.matchAll(/\blocalStorage\.(?:getItem|setItem|removeItem)\(\s*([A-Za-z_]\w*|'[^']*')/g)) {

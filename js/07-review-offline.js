@@ -1,4 +1,4 @@
-/* Women & Families 2026.12.16-r27 | js/07-review-offline.js
+/* Women & Families 2026.12.17-r28 | js/07-review-offline.js
    Review feedback, offline/PWA install, service-worker hooks.
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */
@@ -6,7 +6,7 @@
 
 /* REVIEW-START */
 // Review release. Runs inside the existing companion closure.
-const REVIEW_RELEASE = '2026.12.16-r27';
+const REVIEW_RELEASE = '2026.12.17-r28';
 const OFFLINE_CACHE = 'wf-public-' + REVIEW_RELEASE;
 let offlineState = 'checking', offlineSavedAt = '', offlineProblem = '', offlineBusy = false;
 let installPrompt = null, offlineRegistration = null;
@@ -71,4 +71,5 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(page==='offline')render();});
 window.addEventListener('online',()=>{checkOffline();});window.addEventListener('offline',()=>{checkOffline();});
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>checkOffline());}
-checkOffline().then(async()=>{if(offlineState==='unsupported')return;try{const r=await navigator.serviceWorker.getRegistration(new URL('./',location.href).href);if(r){offlineRegistration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});}}catch(e){/* Online use remains available. */}});
+checkOffline().then(async()=>{if(offlineState==='unsupported')return;const registerOffline=async()=>{try{offlineRegistration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});await checkOffline();}catch(e){/* Online use remains available; manual save stays in the offline page. */}};const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,2500));if(document.readyState==='complete')idle(registerOffline,{timeout:5000});else window.addEventListener('load',()=>idle(registerOffline,{timeout:5000}),{once:true});
+});

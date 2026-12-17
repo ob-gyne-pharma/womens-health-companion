@@ -28,7 +28,7 @@ if (swRelease !== metaRelease) fail(`RELEASE sw.js (${swRelease}) != index.html 
 if (jsRelease !== metaRelease) fail(`RELEASE REVIEW_RELEASE in js/07-review-offline.js (${jsRelease}) != meta (${metaRelease}). Offline status breaks if these differ.`);
 
 // 3. index.html must load every js/ file, in filename order, with ?v=<release>.
-const tags = [...html.matchAll(/<script src="(js\/[^"?]+)\?v=([^"]+)"><\/script>/g)];
+const tags = [...html.matchAll(/<script defer src="(js\/[^"?]+)\?v=([^"]+)"><\/script>/g)];
 const loaded = tags.map((m) => m[1].replace('js/', ''));
 if (JSON.stringify(loaded) !== JSON.stringify(jsFiles)) {
   fail(`ORDER   index.html script tags do not match js/ folder in filename order.\n  index.html: ${loaded.join(', ')}\n  js/ folder: ${jsFiles.join(', ')}`);
@@ -50,7 +50,7 @@ for (const m of sw.matchAll(/'\.\/([^'?]+\.(?:png|jpg|webp|webmanifest|js))(?:\?
 //    If this fails after a release bump or content change, run: node tools/build-pages.mjs
 const SITE = 'https://public.ob-gyn-pharma.com';
 const pageFiles = readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'index.html').sort();
-const scriptBlock = (h) => (h.match(/<script src="js\/[^"]+"><\/script>/g) || []).join('\n');
+const scriptBlock = (h) => (h.match(/<script defer src="js\/[^"]+"><\/script>/g) || []).join('\n');
 const sitemap = existsSync(join(root, 'sitemap.xml')) ? read('sitemap.xml') : '';
 if (!sitemap) fail('SITEMAP sitemap.xml is missing. Run: node tools/build-pages.mjs');
 if (!existsSync(join(root, 'robots.txt'))) fail('ROBOTS  robots.txt is missing. Run: node tools/build-pages.mjs');
@@ -121,7 +121,9 @@ for (const f of jsFiles) {
   // fetch(): the only approved call is the dormant feedback sender, and only while its endpoint is empty
   if (/\bfetch\s*\(/.test(code)) {
     const dormant = f === '13-feedback-backup.js' && /const DIRECT_FEEDBACK_ENDPOINT\s*=\s*''/.test(code) && (code.match(/\bfetch\s*\(/g) || []).length === 1 && /fetch\(DIRECT_FEEDBACK_ENDPOINT/.test(code);
-    if (!dormant) fail(`PRIVACY js/${f} calls fetch(). Only the feedback sender may, and only while DIRECT_FEEDBACK_ENDPOINT is an empty string. Enabling it sends users' words to a third party: update the privacy page, get sign-off, then change this guard.`);
+    // Approved 17 Dec 2026: anonymous aggregate counter, same-origin only, fixed allowlists, disclosed on the privacy page.
+    const counter = f === '31-event-count.js' && (code.match(/\bfetch\s*\(/g) || []).length === 1 && /fetch\('\/api\/count'/.test(code) && !/https?:\/\//.test(code);
+    if (!dormant && !counter) fail(`PRIVACY js/${f} calls fetch(). Only the dormant feedback sender and the same-origin anonymous counter (31-event-count.js -> /api/count) may. Anything else: update the privacy page, get sign-off, then change this guard.`);
   }
   // every localStorage call must use an approved key
   for (const x of code.matchAll(/\blocalStorage\.(?:getItem|setItem|removeItem)\(\s*([A-Za-z_]\w*|'[^']*')/g)) {
@@ -188,4 +190,4 @@ if (problems.length) {
   problems.forEach((p) => console.error('  - ' + p + '\n'));
   process.exit(1);
 }
-console.log(`✓ OK: ${jsFiles.length} js files pass syntax check; release ${metaRelease} consistent in index.html, sw.js and app code; script order and offline file list match; ${pageFiles.length} static pages current, unique and in the sitemap; privacy guard clean (no network calls, ${ALLOWED_STORAGE_KEYS.size} approved storage keys, no third-party resources); country data current and valid.`);
+console.log(`✓ OK: ${jsFiles.length} js files pass syntax check; release ${metaRelease} consistent in index.html, sw.js and app code; script order and offline file list match; ${pageFiles.length} static pages current, unique and in the sitemap; privacy guard clean (only same-origin anonymous aggregate counting, ${ALLOWED_STORAGE_KEYS.size} approved storage keys, no third-party resources); country data current and valid.`);

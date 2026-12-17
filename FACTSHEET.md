@@ -53,8 +53,12 @@ clinically validated. Those become true only when the features and evidence in s
 
 ## 3. Privacy and data handling (verified against the live code)
 
-- The app makes **no network request of its own kind** while running — confirmed by code
-  review and an automated check that runs on every change (tools/check.mjs; see §9).
+- The app's only network request of its own is an **anonymous aggregate counter**
+  (opens / share clicks / installs, grouped by day, source and language; no
+  identifier, account, cookie, health content or topic; Do Not Track respected;
+  same-origin `/api/count`, stored as totals in Cloudflare KV once bound — see
+  EVENT-MEASUREMENT.md). Confirmed by code review and an automated check that
+  runs on every change (tools/check.mjs; see §9).
 - It sets **no cookies** and loads **no third-party scripts, fonts or trackers**.
 - Saving anything between visits is **off by default** and is the woman's explicit choice.
   When it's off, nothing is written to the device.

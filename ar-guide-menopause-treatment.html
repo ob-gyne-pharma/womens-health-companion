@@ -77,7 +77,7 @@ header{background:var(--paper);border-bottom:1px solid var(--line);
 .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .tools a{font-size:12px}
 .language{border:1px solid var(--line);border-radius:24px;background:var(--paper);
-  padding:7px 13px;min-height:42px;color:var(--ink);transition:border-color var(--ease)}
+  padding:7px 13px;min-height:44px;color:var(--ink);transition:border-color var(--ease)}
 .language:hover{border-color:var(--green)}
 #language-select{width:auto;max-width:150px;margin:0;border-radius:24px}
 
@@ -192,7 +192,7 @@ legend{font-weight:600;font-size:15px}
 /* ── Chips ───────────────────────────────────────────────────────── */
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .chips button{border:1.5px solid var(--line);background:var(--paper);
-  border-radius:24px;min-height:42px;padding:7px 15px;color:var(--ink);
+  border-radius:24px;min-height:44px;padding:7px 15px;color:var(--ink);
   transition:all var(--ease);font-size:14px}
 .chips button:hover{border-color:var(--green);background:var(--soft)}
 .chips button[aria-pressed=true]{background:var(--green);color:#fff;
@@ -233,7 +233,7 @@ legend{font-weight:600;font-size:15px}
 
 /* ── Source / footer text ────────────────────────────────────────── */
 .source{font-size:12px;color:var(--muted);margin-top:20px}
-.source a{display:inline-block;min-height:30px;padding:4px 0}
+.source a{display:inline-flex;align-items:center;min-height:44px;padding:4px 0}
 footer{border-top:1px solid var(--line);max-width:1120px;margin:auto;
   padding:24px 24px calc(24px + env(safe-area-inset-bottom));
   display:flex;justify-content:space-between;gap:15px;
@@ -241,7 +241,7 @@ footer{border-top:1px solid var(--line);max-width:1120px;margin:auto;
 
 /* ── Details/accordion ───────────────────────────────────────────── */
 details{border-bottom:1px solid var(--line);padding:16px 0}
-summary{cursor:pointer;min-height:35px;font-weight:500;
+summary{cursor:pointer;min-height:44px;font-weight:500;
   list-style:none;display:flex;justify-content:space-between;align-items:center}
 summary::after{content:'›';font-size:20px;color:var(--muted);
   transition:transform var(--ease)}
@@ -329,7 +329,7 @@ details p{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.7}
 /* ── Static-page nav ─────────────────────────────────────────────── */
 .static-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;
   position:sticky;top:0;z-index:10;background:var(--cream);padding:8px 0}
-.static-nav a{padding:9px 14px;min-height:42px;border-radius:22px;
+.static-nav a{padding:9px 14px;min-height:44px;border-radius:22px;
   background:var(--soft);text-decoration:none;font-size:14px;
   font-weight:500;color:var(--ink);
   transition:background var(--ease)}
@@ -417,7 +417,7 @@ details p{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.7}
 .wiz-header{
   background:linear-gradient(135deg,var(--green) 0%,var(--green-mid) 100%);
   padding:28px 28px 24px;color:#fff;text-align:center}
-.wiz-header h1{font-size:22px;font-weight:700;margin-bottom:6px;color:#fff;letter-spacing:-.3px}
+.wiz-header #wiz-title{font-size:22px;font-weight:700;margin-bottom:6px;color:#fff;letter-spacing:-.3px}
 .wiz-header p{font-size:14px;opacity:.88;line-height:1.6}
 .wiz-heart{font-size:40px;margin-bottom:12px;display:block}
 .wiz-body{padding:24px 24px 20px}
@@ -466,7 +466,7 @@ details p{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.7}
   background:var(--paper);padding:7px 14px;
   font-size:13px;font-weight:500;color:var(--muted);
   white-space:nowrap;cursor:pointer;
-  transition:all .18s ease;min-height:36px;
+  transition:all .18s ease;min-height:44px;
   display:inline-flex;align-items:center;gap:6px}
 .ls-chip:hover{border-color:var(--green);color:var(--ink);background:var(--soft)}
 .ls-chip[aria-pressed=true]{
@@ -572,7 +572,7 @@ details p{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.7}
   #wf-wizard-overlay{align-items:flex-end;padding:0}
   .wiz-stages{grid-template-columns:1fr 1fr}
 }
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%232f6555%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2224%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E2%99%A1%3C%2Ftext%3E%3C%2Fsvg%3E"><meta name="app-release" content="2026.12.16-r27"><meta name="mobile-web-app-capable" content="yes">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%232f6555%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2224%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E2%99%A1%3C%2Ftext%3E%3C%2Fsvg%3E"><meta name="app-release" content="2026.12.17-r28"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Women & Families"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon-192.png"><style>
 /* ── First-screen redesign (batch1, direction B): fresh modern app ── */
 #wf-wizard-overlay{background:rgba(8,60,58,.55);backdrop-filter:blur(3px)}
@@ -581,7 +581,7 @@ details p{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.7}
  background:radial-gradient(circle at 88% -30%,rgba(255,255,255,.20) 0 150px,transparent 151px),linear-gradient(150deg,#0b7a72,#0a9488 55%,#12a594)}
 html[dir=rtl] .wiz-header{background:radial-gradient(circle at 12% -30%,rgba(255,255,255,.20) 0 150px,transparent 151px),linear-gradient(-150deg,#0b7a72,#0a9488 55%,#12a594)}
 .wiz-heart{display:none}
-.wiz-header h1{font-size:16px;font-weight:700;letter-spacing:.2px;margin-bottom:14px;opacity:.95}
+.wiz-header #wiz-title{font-size:16px;font-weight:700;letter-spacing:.2px;margin-bottom:14px;opacity:.95}
 .wiz-headline{font-size:31px;font-weight:850;line-height:1.3;margin:0 0 10px}
 .wiz-headline em{font-style:normal;color:#ffd9a8;display:block}
 .wiz-header p{font-size:15.5px;opacity:.94;line-height:1.65;max-width:320px;margin:0}
@@ -606,7 +606,7 @@ html[dir=rtl] .wiz-header{background:radial-gradient(circle at 12% -30%,rgba(255
 .wiz-stage-btn.selected::after{content:"✓";position:absolute;top:12px;inset-inline-end:12px;width:27px;height:27px;border-radius:50%;background:#0a9488;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
 .wiz-value{text-align:center;color:#4d6a6a;background:#eef6f5;border-radius:18px;padding:13px 16px;font-size:13.5px;line-height:1.65;margin:16px 0 4px}
 .wiz-footer{padding:14px 20px 20px;position:sticky;bottom:0;background:linear-gradient(transparent,#fff 32%)}
-.wiz-start-btn{background:linear-gradient(135deg,#ff8a66,#ff6f4d);border-radius:24px;padding:18px 20px;font-size:18px;font-weight:850;min-height:62px;box-shadow:0 12px 26px rgba(255,111,77,.38);opacity:.5;color:#fff}
+.wiz-start-btn{background:linear-gradient(135deg,#d64533,#c93a2a);border-radius:24px;padding:18px 20px;font-size:18px;font-weight:850;min-height:62px;box-shadow:0 12px 26px rgba(255,111,77,.38);opacity:.5;color:#fff}
 .wiz-start-btn.ready{opacity:1}
 .wiz-skip{font-size:15px;font-weight:700;min-height:46px;color:#4d6a6a}
 #wiz-emergency{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;background:#fff5f3;color:#b23a2e;border:1.5px solid #f6cfc6;border-radius:18px;padding:11px 16px;margin:0 0 16px;min-height:50px}
@@ -783,7 +783,7 @@ footer a+a{margin-inline-start:16px}
 .em-note{display:block;font-size:14px;opacity:.95;margin-top:4px}
 .em-list{margin-top:10px;font-size:14px}
 .em-list{border:0}
-.em-list summary{cursor:pointer;font-weight:600;min-height:32px;color:#fff}
+.em-list summary{cursor:pointer;font-weight:600;min-height:44px;color:#fff}
 .em-list summary::marker{color:#fff}
 .em-list ul{margin:8px 0 0;padding-inline-start:1.2em;columns:2;column-gap:20px}
 .em-small{font-size:12.5px;opacity:.92;margin:10px 0 0}
@@ -843,7 +843,7 @@ footer a+a{margin-inline-start:16px}
 .rem-banner[data-type=today]{background:#b3261e}.rem-banner[data-type=appointment]{background:#a84300}
 .rem-banner[data-type=postpartum]{background:#3f6b57}.rem-banner[data-type=supplement]{background:#5b4f86}
 .rem-text{flex:1;min-width:0}
-.rem-action{flex:none;display:inline-flex;align-items:center;min-height:34px;background:rgba(255,255,255,.2);color:#fff;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.rem-action{flex:none;display:inline-flex;align-items:center;min-height:44px;background:rgba(255,255,255,.2);color:#fff;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
 .rem-action:hover{background:rgba(255,255,255,.32)}
 .rem-dismiss{flex:none;min-width:44px;min-height:44px;background:transparent;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;border-radius:50%}
 .rem-row{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -851,8 +851,8 @@ footer a+a{margin-inline-start:16px}
 .rem-dot[data-type=today]{background:#b3261e}.rem-dot[data-type=appointment]{background:#a84300}.rem-dot[data-type=postpartum]{background:#3f6b57}.rem-dot[data-type=supplement]{background:#5b4f86}
 .rem-row-text{flex:1 1 220px;font-size:14.5px;line-height:1.6}
 .rem-row-link{font-weight:600;font-size:14px}
-.rem-row-btn{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
-.rem-sched summary,.ins-table summary{cursor:pointer;font-weight:600;min-height:36px}
+.rem-row-btn{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.rem-sched summary,.ins-table summary{cursor:pointer;font-weight:600;min-height:44px}
 .rem-sched-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55}
 .rem-sched-row.is-done{opacity:.55}
 .rem-sched-when{width:52px;flex:none;font-size:12px;font-weight:700;color:var(--muted);padding-top:2px}
@@ -895,7 +895,7 @@ footer a+a{margin-inline-start:16px}
 .pp-list{list-style:none;margin:0 0 10px;padding:0}
 .pp-list-item{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:10px 4px;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;font-size:15px;text-align:start;cursor:pointer;color:var(--ink)}
 .pp-list-item:hover{background:var(--soft)}
-.pp-add{min-height:40px;padding:0 14px;background:var(--soft);border:1px solid var(--line);border-radius:20px;font:inherit;font-size:13.5px;cursor:pointer}
+.pp-add{min-height:44px;padding:0 14px;background:var(--soft);border:1px solid var(--line);border-radius:20px;font:inherit;font-size:13.5px;cursor:pointer}
 .pp-field{margin-bottom:12px}
 .pp-field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
 .pp-field input[type=text],.pp-field textarea,.pp-field select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;box-sizing:border-box}
@@ -939,43 +939,44 @@ main .home-shortcuts .home-action:nth-child(3){background:#fdeef2}
 <div id="life-stage-bar" aria-label="Life stage navigation" role="navigation"><div class="life-stage-inner"></div></div><div class="statusline" id="statusline"></div><div id="toast" role="status" hidden></div><div id="preview-message" class="notice" style="max-width:1080px;margin:16px auto">This review copy displays without JavaScript. Interactive tools need a JavaScript-enabled browser. <br>تظهر هذه النسخة دون JavaScript. تحتاج الأدوات التفاعلية إلى متصفح يسمح بتشغيله.</div><main id="app"><div class="breadcrumbs"><button type="button" class="secondary" data-action="back">رجوع</button><a class="secondary" href="#home">الرئيسية</a><a class="textbutton" href="#tools">كل الأدوات</a></div><div class="eyebrow">Women &amp; Families</div><h1 tabindex="-1">خيارات علاج أعراض انقطاع الطمث</h1><p class="lead">قد تساعد خيارات هرمونية وغير هرمونية في الأعراض. يعتمد الاختيار على تاريخك وتفضيلاتك ووجود الرحم.</p><div class="guide-meta">افهمي ما يشغلك واستعدّي للخطوة التالية</div><section class="notice caution deep-help"><h2>متى أطلب الرعاية؟</h2><p>ناقشي العلاج مع المختص. المنتجات العشبية ليست آمنة أو فعالة تلقائيًا.</p><a class="textbutton" href="/ar-urgent-help" data-spa-route="urgent">دليل المساعدة العاجلة</a></section><div class="guide-jumps" role="group" aria-label="أقسام الدليل"><button type="button" data-guide-jump="understand">فهم المشكلة</button><button type="button" data-guide-jump="assessment">ما الذي قد يشمله التقييم؟</button><button type="button" data-guide-jump="options">خيارات الرعاية للمناقشة</button><button type="button" data-guide-jump="next">خطوات عملية تالية</button><button type="button" data-guide-jump="followup">العلاج الهرموني: الفوائد والمخاطر ومتى قد لا يناسبك</button><button type="button" data-guide-jump="section-5">المتابعة والقرارات</button><button type="button" data-guide-jump="questions">أسئلتي</button><button type="button" class="textbutton" data-action="expand-guide">فتح كل الأقسام</button></div><div class="guide-layout"><article><details class="guide-detail" id="guide-understand" open=""><summary>فهم المشكلة</summary><div><p>يعتمد العلاج على العرض وتاريخك وتفضيلاتك. يختلف هدف العلاج الهرموني العام عن العلاجات المهبلية الموضعية.</p></div></details><details class="guide-detail" id="guide-assessment"><summary>ما الذي قد يشمله التقييم؟</summary><div><p>ناقشي وجود الرحم ونمط النزف والتاريخ الطبي والأدوية قبل اختيار العلاج الهرموني.</p></div></details><details class="guide-detail" id="guide-options"><summary>خيارات الرعاية للمناقشة</summary><div><p>تشمل الخيارات العلاج الهرموني وأدوية غير هرمونية مختارة وأساليب نفسية. يحتاج الإستروجين العام عادةً حماية لبطانة الرحم عند وجوده.</p><p class="small">هذه نقاط للمناقشة وليست وصفة. تختلف الملاءمة والإتاحة.</p></div></details><details class="guide-detail" id="guide-next"><summary>خطوات عملية تالية</summary><div><p>حددي أهم ما تريدين تحسينه قبل اختيار العلاج. اسألي عن الفرق بين الهرمونات الجهازية والعلاج المهبلي الموضعي والبدائل غير الهرمونية. اذكري حالة الرحم والنزف والأدوية والأمراض الشخصية والعائلية المهمة. لا يوجد نظام واحد أفضل للجميع.</p></div></details><details class="guide-detail" id="guide-followup"><summary>العلاج الهرموني: الفوائد والمخاطر ومتى قد لا يناسبك</summary><div><p>العلاج الهرموني التعويضي هو أنفع علاج للهبّات السخنة والتعرق بالليل، وبتخفيفهم غالبًا بيتحسن النوم والمزاج. وبيحمي قوة العظام وبيقلل خطر الكسور طول ما بتاخديه. والإستروجين المهبلي الموضعي بيعالج الجفاف والوجع وبعض أعراض البول، وامتصاصه لباقي الجسم قليل جدًا. المخاطر بتعتمد على سنك ونوع العلاج وطريقته وجرعته ومدته وتاريخك الصحي — عشان كده القرار فردي. العلاج المركّب (إستروجين مع بروجستوجين) مرتبط بزيادة بسيطة في خطر سرطان الثدي بتزيد مع طول الاستخدام؛ والإستروجين لوحده زيادته قليلة أو معدومة. الإستروجين بالفم بيزوّد خطر الجلطات وبيزوّد خطر السكتة بسيط؛ والإستروجين عن طريق الجلد (لاصقة أو جل) لا يبدو أنه يزوّد خطر الجلطات بالجرعات المعتادة. بدء العلاج قبل سن 60، أو خلال 10 سنين من انقطاع الطمث، لا يزوّد خطر أمراض القلب؛ والبدء متأخرًا يحتاج حذر أكبر. ولو عندك رحم، فالإستروجين لوحده بيغلّظ بطانته ويرفع خطر سرطان الرحم، عشان كده غالبًا بتتضاف حماية بالبروجستوجين. العلاج الهرموني قد لا يناسبك، أو يحتاج رأي مختص أولًا، لو عندك أو كان عندك سرطان ثدي أو سرطان آخر يعتمد على الإستروجين، أو نزف مهبلي غير مفسّر لم يُقيَّم، أو تغلّظ غير معالَج في بطانة الرحم، أو جلطة سابقة أو اضطراب تخثر، أو جلطة قلب أو ذبحة حديثة، أو مرض كبد مع تحاليل كبد غير طبيعية. وقولي للطبيبة كمان عن الصداع النصفي ومرض المرارة وبطانة الرحم المهاجرة والأورام الليفية وكل أدويتك. الأدوية غير الهرمونية والعلاجات بالكلام بدائل حقيقية لو العلاج الهرموني غير مناسب أو غير مرغوب — اسألي عنها بدل ما تتحملي الأعراض وخلاص.</p></div></details><details class="guide-detail" id="guide-section-5"><summary>المتابعة والقرارات</summary><div><p>اسألي عن الفائدة المتوقعة والآثار أو تغيرات النزف التي تبلغين عنها وموعد المراجعة. لا تضيفي أعشابًا دون مناقشة التداخلات. إذا لم يناسبك خيار أو لم ترغبي به فاسألي عن بدائل. يمكن مراجعة القرار مع تغير الأعراض والأولويات.</p></div></details><section class="panel spaced"><h2>سؤال قد يشغلكِ</h2><details class="guide-faq"><summary>هل العلاجات العشبية أكثر أمانًا تلقائيًا؟</summary><p>لا. يجب مراعاة الدليل والآثار الجانبية والتداخلات أيضًا.</p></details></section><section class="panel spaced" id="guide-questions"><h2 tabindex="-1">استعدّي لموعدك</h2><h3>ما الذي أدوّنه؟</h3><p>أحضري أعراضك وأدويتك وأسئلتك عن الفوائد والمخاطر.</p><h3>أسئلة تستحق الطرح</h3><ul class="list"><li><p>ما الفوائد والمخاطر المتعلقة بتاريخي الصحي؟</p><button type="button" class="secondary" data-action="deep-question" data-topic="menopause-treatment" data-question="0">أضيفي هذا السؤال</button></li><li><p>متى ينبغي مراجعة العلاج؟</p><button type="button" class="secondary" data-action="deep-question" data-topic="menopause-treatment" data-question="1">أضيفي هذا السؤال</button></li><li><p>هل توجد أسباب تجعل العلاج الهرموني غير مناسب لي بالنظر إلى تاريخي الصحي؟</p><button type="button" class="secondary" data-action="deep-question" data-topic="menopause-treatment" data-question="2">أضيفي هذا السؤال</button></li></ul><div class="actions"><a class="primary" href="#plan">افتحي خطتي الصحية</a><button type="button" class="secondary" data-action="bookmark-topic" data-topic="menopause-treatment" aria-pressed="false">احفظي الدليل</button></div></section></article><aside class="guide-aside"><section class="panel"><h2>اهتمامات مرتبطة</h2><div class="guide-related"><a class="textbutton" href="/ar-guide-perimenopause" data-spa-route="topic-perimenopause">مرحلة ما قبل انقطاع الطمث</a><a class="textbutton" href="/ar-guide-postmenopausal-bleeding" data-spa-route="topic-postmenopausal-bleeding">النزف بعد انقطاع الطمث</a><a class="textbutton" href="/ar-guide-bone-health" data-spa-route="topic-bone-health">صحة العظام بعد انقطاع الطمث</a><a class="textbutton" href="/ar-guide-pain-sex" data-spa-route="topic-pain-sex">الألم أثناء الجماع وجفاف المهبل</a></div></section><section class="panel spaced"><h2>المصادر ونطاق المعلومات</h2><ul class="source-list"><li><a href="https://www.nhs.uk/conditions/menopause-and-perimenopause/treatment/" target="_blank" rel="noopener">NHS: menopause treatment</a></li><li><a href="https://www.nice.org.uk/guidance/ng23" target="_blank" rel="noopener">NICE NG23: Menopause</a></li></ul><p class="small">تم الاطلاع على المصادر في ٣–٤ أكتوبر ٢٠٢٦. فتحها يحتاج الإنترنت. لم تحصل الملخصات والترجمة العربية بعد على اعتماد طبي.</p><p class="small">NHS: معلومات بريطانية. CDC: معلومات أمريكية. WHO: معلومات دولية. قد تختلف الفحوص والعلاجات والموافقة والإحالة محليًا.</p></section></aside></div><section class="panel spaced"><h2>ضعي خطة للدعم</h2><ul><li>اختاري الأعراض الأكثر تأثيرًا في يومك: النوم أو الهبّات الساخنة أو المزاج أو الانزعاج المهبلي. سجّلي تأثيرها وخذي أولوياتك للزيارة.</li><li>فكري في روتين نوم منتظم وغرفة أبرد ونشاط يناسب قدرتك ودعم ممن تثقين بهم. لا تستبدل هذه الخطوات العلاج عند الحاجة.</li><li>اسألي عن العلاجات بالكلام والخيارات الهرمونية أو غير الهرمونية الملائمة لتاريخك. يمكن للصيدلي مناقشة المرطبات أو المزلقات المهبلية.</li><li>العلاج الهرموني التعويضي ليس وسيلة لمنع الحمل. ناقشي منع الحمل عند الحاجة، وراجعي المستحضرات العشبية مع مختص بدل افتراض أنها بلا ضرر.</li></ul><div class="actions"><a class="secondary" href="#plan">تسجيل أولوياتي</a><a class="secondary" href="/ar-guide-postmenopausal-bleeding" data-spa-route="topic-postmenopausal-bleeding">نزف بعد انقطاع الطمث</a></div><p class="source"><a href="https://www.nhs.uk/conditions/menopause-and-perimenopause/things-you-can-do/" target="_blank" rel="noopener">NHS — دعم انقطاع الطمث</a> · فُحص في ٤ أكتوبر ٢٠٢٦؛ المراجعة قيد الانتظار</p></section><details class="panel spaced"><summary>حول هذه المعلومات</summary><dl><dt>التحديث التحريري</dt><dd>٤ أكتوبر ٢٠٢٦</dd><dt>المسؤولية التحريرية</dt><dd>المسؤول التحريري في OB-GYN Pharma (المؤلف/المحرر المسمى في الوثائق المؤسسية)</dd><dt>المراجعة السريرية المستقلة</dt><dd>قيد الانتظار للمحتوى عالي الخطورة — لم تُعتمد بعد</dd><dt>المراجعة اللغوية العربية</dt><dd>قيد الانتظار</dd><dt>الموعد المستهدف للمراجعة التحريرية</dt><dd>٤ يناير ٢٠٢٧ · أبكر عند الإبلاغ عن أخطاء</dd><dt>النطاق الجغرافي</dt><dd>تثقيف عام. لا توجد نسخة بلد معتمدة طبيًا.</dd></dl><p>المصادر مرتبطة بكل دليل. النشر لا يعني الاعتماد الطبي. التحديثات والتصحيحات تحتاج مراجعة محتوى أخرى.</p><a class="secondary" href="#feedback">الإبلاغ عن مشكلة بالمحتوى</a></details><p class="actions"><button type="button" class="textbutton" data-action="report-guide">أبلغي عن مشكلة في هذا الدليل</button></p></main><footer><span id="foot"></span><a href="#preview-roadmap" id="roadlink">Development roadmap</a><a href="/privacy" data-spa-route="privacy" id="privlink">Privacy</a></footer><div id="print-content"></div>
 <!-- App code. Order matters (shared global scope). Keep in sync with sw.js CORE. -->
 <script>window.__PRERENDER={"route":"topic-menopause-treatment","lang":"ar"};</script>
-<script src="js/01-core.js?v=2026.12.16-r27"></script>
-<script src="js/02-views-legacy.js?v=2026.12.16-r27"></script>
-<script src="js/03-i18n-base.js?v=2026.12.16-r27"></script>
-<script src="js/04-tools.js?v=2026.12.16-r27"></script>
-<script src="js/05-life-topics.js?v=2026.12.16-r27"></script>
-<script src="js/06-i18n-life.js?v=2026.12.16-r27"></script>
-<script src="js/07-review-offline.js?v=2026.12.16-r27"></script>
-<script src="js/08-guide-data.js?v=2026.12.16-r27"></script>
-<script src="js/09-guides.js?v=2026.12.16-r27"></script>
-<script src="js/10-urgent-learn.js?v=2026.12.16-r27"></script>
-<script src="js/11-state-calc.js?v=2026.12.16-r27"></script>
-<script src="js/12-journey-diary.js?v=2026.12.16-r27"></script>
-<script src="js/13-feedback-backup.js?v=2026.12.16-r27"></script>
-<script src="js/14-home-more.js?v=2026.12.16-r27"></script>
-<script src="js/15-i18n-late.js?v=2026.12.16-r27"></script>
-<script src="js/17-nav-titles.js?v=2026.12.16-r27"></script>
-<script src="js/18-wizard.js?v=2026.12.16-r27"></script>
-<script src="js/19-seo.js?v=2026.12.16-r27"></script>
-<script src="js/20-search.js?v=2026.12.16-r27"></script>
-<script src="js/21-symptom-checker.js?v=2026.12.16-r27"></script>
-<script src="js/22-reminders.js?v=2026.12.16-r27"></script>
-<script src="js/23-analytics.js?v=2026.12.16-r27"></script>
-<script src="js/24-install-banner.js?v=2026.12.16-r27"></script>
-<script src="js/25-usage.js?v=2026.12.16-r27"></script>
-<script src="js/26-passport.js?v=2026.12.16-r27"></script>
-<script src="js/27-guide-reviews.js?v=2026.12.16-r27"></script>
-<script src="js/28-countries.js?v=2026.12.16-r27"></script>
-<script src="js/29-boot.js?v=2026.12.16-r27"></script>
-<script src="js/30-share-qr.js?v=2026.12.16-r27"></script>
+<script defer src="js/01-core.js?v=2026.12.17-r28"></script>
+<script defer src="js/02-views-legacy.js?v=2026.12.17-r28"></script>
+<script defer src="js/03-i18n-base.js?v=2026.12.17-r28"></script>
+<script defer src="js/04-tools.js?v=2026.12.17-r28"></script>
+<script defer src="js/05-life-topics.js?v=2026.12.17-r28"></script>
+<script defer src="js/06-i18n-life.js?v=2026.12.17-r28"></script>
+<script defer src="js/07-review-offline.js?v=2026.12.17-r28"></script>
+<script defer src="js/08-guide-data.js?v=2026.12.17-r28"></script>
+<script defer src="js/09-guides.js?v=2026.12.17-r28"></script>
+<script defer src="js/10-urgent-learn.js?v=2026.12.17-r28"></script>
+<script defer src="js/11-state-calc.js?v=2026.12.17-r28"></script>
+<script defer src="js/12-journey-diary.js?v=2026.12.17-r28"></script>
+<script defer src="js/13-feedback-backup.js?v=2026.12.17-r28"></script>
+<script defer src="js/14-home-more.js?v=2026.12.17-r28"></script>
+<script defer src="js/15-i18n-late.js?v=2026.12.17-r28"></script>
+<script defer src="js/17-nav-titles.js?v=2026.12.17-r28"></script>
+<script defer src="js/18-wizard.js?v=2026.12.17-r28"></script>
+<script defer src="js/19-seo.js?v=2026.12.17-r28"></script>
+<script defer src="js/20-search.js?v=2026.12.17-r28"></script>
+<script defer src="js/21-symptom-checker.js?v=2026.12.17-r28"></script>
+<script defer src="js/22-reminders.js?v=2026.12.17-r28"></script>
+<script defer src="js/23-analytics.js?v=2026.12.17-r28"></script>
+<script defer src="js/24-install-banner.js?v=2026.12.17-r28"></script>
+<script defer src="js/25-usage.js?v=2026.12.17-r28"></script>
+<script defer src="js/26-passport.js?v=2026.12.17-r28"></script>
+<script defer src="js/27-guide-reviews.js?v=2026.12.17-r28"></script>
+<script defer src="js/28-countries.js?v=2026.12.17-r28"></script>
+<script defer src="js/29-boot.js?v=2026.12.17-r28"></script>
+<script defer src="js/30-share-qr.js?v=2026.12.17-r28"></script>
+<script defer src="js/31-event-count.js?v=2026.12.17-r28"></script>
 <!-- ── Welcome Wizard (Phase 1a) ────────────────────────────────── -->
 <div id="wf-wizard-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="wiz-title">
   <div id="wf-wizard">
     <div class="wiz-header">
       <span class="wiz-heart">🌸</span>
-      <h1 id="wiz-title">Women &amp; Families</h1>
+      <p id="wiz-title">Women &amp; Families</p>
       <h2 class="wiz-headline" id="wiz-headline">Your body, your questions…<em>clear answers that reassure you</em></h2><p id="wiz-subtitle">From planning a pregnancy to life after birth — everything you need in one place.</p>
-      <div class="wiz-promise" id="wiz-promise"><span>🔒 Private — no account</span><span>Free</span><span>Works offline</span></div>
+      <div class="wiz-promise" id="wiz-promise"><span>🔒 Private — no account</span><span>Free</span><span>Works offline after first visit</span></div>
       <div class="wiz-lang-toggle" style="margin-top:14px">
         <button class="wiz-lang-btn active" data-wiz-lang="en">English</button>
         <button class="wiz-lang-btn" data-wiz-lang="ar">العربية</button>

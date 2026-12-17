@@ -1,4 +1,4 @@
-/* Women & Families 2026.12.16-r26 | js/18-wizard.js
+/* Women & Families 2026.12.17-r28 | js/18-wizard.js
    Welcome wizard (own closure).
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */
@@ -16,7 +16,7 @@
   const WIZ = {
     en: {
       headline: 'Your body, your questions…', headlineEm: 'clear answers that reassure you', subtitle: 'From planning a pregnancy to menopause and beyond — everything you need in one place.',
-      promise:   ['🔒 Private — no account','Free','Works offline'],
+      promise:   ['🔒 Private — no account','Free','Works offline after first visit'],
       value:     'What’s normal this week · gentle reminders · questions ready for your doctor',
       question:  'Where are you in your journey?',
       labels:    {cycle:'Planning a pregnancy', pregnancy:'I’m pregnant', postpartum:'After birth', perimenopause:'Menopause & beyond'},
@@ -28,7 +28,7 @@
     },
     ar: {
       headline: 'جسمك وأسئلتك…', headlineEm: 'إجابات واضحة تطمّنك', subtitle: 'من التخطيط للحمل لانقطاع الطمث وما بعده، كل اللي تحتاجيه في مكان واحد.',
-      promise:   ['🔒 خصوصية — من غير حساب','مجاني','يشتغل من غير نت'],
+      promise:   ['🔒 خصوصية — من غير حساب','مجاني','يشتغل من غير نت بعد أول زيارة'],
       value:     'إيه الطبيعي الأسبوع ده · تذكيرات لطيفة · أسئلتك جاهزة لطبيبتك',
       question:  'إنتِ في أي مرحلة دلوقتي؟',
       labels:    {cycle:'بخطط لحمل', pregnancy:'حامل', postpartum:'بعد الولادة', perimenopause:'انقطاع الطمث وما بعده'},

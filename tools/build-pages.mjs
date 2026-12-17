@@ -108,7 +108,7 @@ if (errors.length) { console.error('build-pages: errors while rendering:\n  ' + 
 const mainStart = shell.indexOf('<main id="app">');
 const mainEnd = shell.indexOf('</main>', mainStart);
 if (mainStart < 0 || mainEnd < 0) throw new Error('build-pages: <main id="app"> not found');
-const firstScript = shell.indexOf('<script src="js/01-core.js');
+const firstScript = shell.indexOf('<script defer src="js/01-core.js');
 if (firstScript < 0) throw new Error('build-pages: first app <script> not found');
 
 const baseDesc = (s) => (s.route.startsWith('chapter-') && s.guides.length ? `${s.h1}: ${s.guides.join(' \u00B7 ')}` : s.para || s.h1);
@@ -155,7 +155,7 @@ for (const s of specs) {
   h = h.slice(0, a) + '<main id="app">' + s.html + h.slice(b);
   h = h.replace(/<noscript id="root-noscript">[\s\S]*?<\/noscript>/g, ''); // generated pages already contain their content
   h = h.replace(/<noscript>[\s\S]*?<\/noscript>/g, (m) => (m.length > 100000 ? '' : m));
-  const c = h.indexOf('<script src="js/01-core.js');
+  const c = h.indexOf('<script defer src="js/01-core.js');
   h = h.slice(0, c) + `<script>window.__PRERENDER=${JSON.stringify({ route: s.route, lang: s.lang })};</script>\n` + h.slice(c);
   writeFileSync(join(root, s.file + '.html'), h);
 }

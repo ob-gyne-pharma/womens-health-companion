@@ -1,4 +1,4 @@
-/* Women & Families 2026.12.16-r26 | js/21-symptom-checker.js
+/* Women & Families 2026.12.17-r28 | js/21-symptom-checker.js
    Warning-signs guidance only (batch 1, Dec 2026)
    - No traffic-light triage and no self-care reassurance until signed independent validation
    - Emergency signs and same-day warning signs, grouped by action

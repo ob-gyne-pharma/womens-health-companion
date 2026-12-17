@@ -1,4 +1,4 @@
-/* Women & Families 2026.12.17-r28 | js/24-install-banner.js
+/* Women & Families 2026.12.17-r29 | js/24-install-banner.js
    Phase 5: a gentle "add to home screen" prompt, plus a manual "Install app" row on the More page.
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */

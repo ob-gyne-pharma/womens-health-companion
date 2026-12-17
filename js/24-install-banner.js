@@ -1,4 +1,4 @@
-/* Women & Families 2026.12.16-r26 | js/24-install-banner.js
+/* Women & Families 2026.12.17-r28 | js/24-install-banner.js
    Phase 5: a gentle "add to home screen" prompt, plus a manual "Install app" row on the More page.
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */
@@ -72,7 +72,7 @@
     return '<div id="install-banner" class="install-banner" role="region" data-lang="' + esc(state.lang) + '" aria-label="' + esc(T('Install app', 'تثبيت التطبيق')) + '">' +
       '<div class="install-icon" aria-hidden="true">🌸</div>' +
       '<div class="install-body"><strong>' + esc(T('Add Women & Families to your home screen', 'أضيفي Women & Families إلى شاشتكِ الرئيسية')) + '</strong>' +
-        '<span>' + esc(T('Open instantly, works offline, no account needed.', 'تفتح فوراً، تعمل دون إنترنت، ودون حساب.')) + '</span>' +
+        '<span>' + esc(T('Open instantly, works offline after your first visit, no account needed.', 'تفتح فوراً، وتعمل دون إنترنت بعد أول زيارة، ودون حساب.')) + '</span>' +
         (ios && !hasPrompt() ? '<span class="install-ios">' + esc(T('Tap the Share button', 'اضغطي على زر المشاركة')) + ' ' + shareIcon + ' ' + esc(T('then "Add to Home Screen"', 'ثم «إضافة إلى الشاشة الرئيسية»')) + '</span>' : '') +
       '</div>' +
       '<button type="button" class="install-x" data-install-close aria-label="' + esc(T('Close for good', 'إغلاق نهائي')) + '">×</button>' +

@@ -38,3 +38,14 @@ Until this is done the site works normally and counts are simply not stored.
 - Anyone who knows the endpoint could inflate totals with fake posts;
   allowlists limit shape, not volume. Fine for a small supervised event,
   not an audited metric.
+
+
+## Anonymous feedback
+
+The in-app feedback form posts to same-origin `POST /api/feedback` with
+category, message (max 1000 chars), language and optional page name only.
+No account, email or identifier. Stored under `feedback|` keys in the same
+`COUNTS` KV for 180 days, with honeypot, minimum-fill-time and global rate
+caps (10/minute, 200/day). Read newest 100 with the same key as counts:
+
+`curl -H "Authorization: Bearer <COUNT_READ_KEY>" https://public.ob-gyn-pharma.com/api/feedback`

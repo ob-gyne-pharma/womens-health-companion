@@ -1,4 +1,4 @@
-/* Women & Families 2026.12.17-r29 | js/20-search.js
+/* Women & Families 2026.12.17-r30 | js/20-search.js
    Whole-app search on the home page: guides, tools and sections, English and Arabic.
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */

@@ -1,4 +1,4 @@
-/* Women & Families 2026.12.17-r29 | js/07-review-offline.js
+/* Women & Families 2026.12.17-r30 | js/07-review-offline.js
    Review feedback, offline/PWA install, service-worker hooks.
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */
@@ -6,7 +6,7 @@
 
 /* REVIEW-START */
 // Review release. Runs inside the existing companion closure.
-const REVIEW_RELEASE = '2026.12.17-r29';
+const REVIEW_RELEASE = '2026.12.17-r30';
 const OFFLINE_CACHE = 'wf-public-' + REVIEW_RELEASE;
 let offlineState = 'checking', offlineSavedAt = '', offlineProblem = '', offlineBusy = false;
 let installPrompt = null, offlineRegistration = null;
@@ -51,7 +51,7 @@ function reviewRender(){coreRender();const navs=[['home','home','🏠','الرئ
       {id:'health',   icon:'💊', en:'Medicines',          ar:'الأدوية',           stages:['contraception']},
       {id:'perimenopause',icon:'🌸',en:'Mature Health',   ar:'الصحة الناضجة',    stages:['perimenopause']}
     ];
-    const activeStage=state.stage||'pregnancy';
+    const activeStage=state.stage||'general';
     bar.innerHTML=chips.map(c=>{
       const pressed=c.stages.includes(activeStage)||activeStage===c.id;
       return '<button class="ls-chip" data-ls="'+c.id+'" aria-pressed="'+pressed+'" data-stages="'+c.stages.join(',')+'">'

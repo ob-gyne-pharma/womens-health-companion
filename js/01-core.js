@@ -1,4 +1,4 @@
-/* Women & Families 2026.12.17-r29 | js/01-core.js
+/* Women & Families 2026.12.17-r30 | js/01-core.js
    State, helpers, stages, checklists, UI primitives.
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */
@@ -32,7 +32,7 @@ function restoreState(raw,fresh){
  out.journeyStage=['periods','fertility','pregnancy','postpartum','breastfeeding','menopause','general'].includes(raw.journeyStage)?raw.journeyStage:'';
  out.diary=[];if(raw.diary!==undefined){if(!Array.isArray(raw.diary))damaged=true;else{const ids=new Set();for(const x of raw.diary){if(obj(x)&&str(x.id)&&x.id&&!ids.has(x.id)&&Number.isFinite(parse(x.date))&&parse(x.date)<=today()&&['pain','bleeding','mood','hot-flush','feeding','other'].includes(x.type)&&['none','some','major'].includes(x.impact)&&str(x.note)){out.diary.push({id:x.id,date:x.date,type:x.type,impact:x.impact,note:x.note});ids.add(x.id);}else damaged=true;}out.diary.sort((a,b)=>b.date.localeCompare(a.date));}}
  out.customReminders=[];if(raw.customReminders!==undefined){if(!Array.isArray(raw.customReminders))damaged=true;else for(const x of raw.customReminders){if(obj(x)&&str(x.id,80)&&x.id&&str(x.title,120)&&x.title&&Number.isFinite(parse(x.date))&&['once','daily','weekly'].includes(x.repeat))out.customReminders.push({id:x.id,title:x.title,date:x.date,repeat:x.repeat});else damaged=true;}}
- out.dueResult=null;out.save=raw.save===true&&!damaged;out.wizardComplete=raw.wizardComplete===true;storageRepair=damaged;return out;
+ out.dueResult=null;out.save=raw.save===true&&!damaged;out.wizardComplete=raw.wizardComplete===true;if(!out.wizardComplete&&out.stage==='pregnancy'&&!out.edd&&!out.meds.length&&!out.appointments.length&&!out.cycles.length&&!out.questions.length&&!out.books.length&&!out.diary.length)out.stage='general';if(!['general','prep','fertility','pregnancy','contraception','breastfeeding','postpartum','perimenopause','menopause','periods'].includes(out.stage))out.stage='general';storageRepair=damaged;return out;
 }
 function validZone(z){try{new Intl.DateTimeFormat('en',{timeZone:z}).format(0);return typeof z==='string'&&z.length>0;}catch(e){return false;}}
 function appointmentUtc(day,time,zone){if(!Number.isFinite(parse(day))||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!validZone(zone))throw Error(T('Check the date, time and time zone.','تحققي من التاريخ والوقت والمنطقة الزمنية.'));const [h,m]=time.split(':').map(Number),target=parse(day)+h*3600000+m*60000,fmt=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),parts=n=>Object.fromEntries(fmt.formatToParts(new Date(n)).map(x=>[x.type,x.value]));const offsets=new Set();for(let k=-36;k<=36;k+=6){const n=target+k*3600000,p=parts(n);offsets.add(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-n);}const matches=[...offsets].map(o=>target-o).filter(n=>{const p=parts(n);return p.year+'-'+p.month+'-'+p.day===day&&p.hour+':'+p.minute===time;});if(matches.length!==1)throw Error(T('This local time is missing or repeated during a clock change. Confirm another unambiguous time or leave the time blank.','هذا الوقت المحلي غير موجود أو مكرر عند تغيير الساعة. أكّدي وقتًا غير ملتبس أو اتركي الوقت فارغًا.'));return matches[0];}
@@ -42,7 +42,7 @@ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const $=s=>document.querySelector(s),DAY=86400000,KEY='wf-companion-prototype-v1';
 const T=(en,ar)=>state.lang==='ar'?ar:state.lang==='en'?en:(languages[state.lang]?.messages&&own(languages[state.lang].messages,en)?esc(languages[state.lang].messages[en]):en);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state={lang:'en',stage:'pregnancy',books:[],save:false,checks:{},questions:[],meds:[],appointments:[],cycles:[],forms:{},edd:'',method:'',dueResult:null,wizardComplete:false};
+let state={lang:'en',stage:'general',books:[],save:false,checks:{},questions:[],meds:[],appointments:[],cycles:[],forms:{},edd:'',method:'',dueResult:null,wizardComplete:false};
 let storageRepair=false;
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===1&&x.state?.save===true)state=restoreState(x.state,state);else if(x)storageRepair=true;}catch(e){storageRepair=true;}
 if(!['en','ar'].includes(state.lang))state.lang='en';

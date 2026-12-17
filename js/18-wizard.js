@@ -1,4 +1,4 @@
-/* Women & Families 2026.12.17-r29 | js/18-wizard.js
+/* Women & Families 2026.12.17-r30 | js/18-wizard.js
    Welcome wizard (own closure).
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */
@@ -15,37 +15,43 @@
   // ── Wizard strings (bilingual, self-contained) ──────────────────
   const WIZ = {
     en: {
-      headline: 'Your body, your questions…', headlineEm: 'clear answers that reassure you', subtitle: 'From planning a pregnancy to menopause and beyond — everything you need in one place.',
-      promise:   ['🔒 Private — no account','Free','Works offline after first visit'],
-      value:     'What’s normal this week · gentle reminders · questions ready for your doctor',
-      question:  'Where are you in your journey?',
-      labels:    {cycle:'Planning a pregnancy', pregnancy:'I’m pregnant', postpartum:'After birth', perimenopause:'Menopause & beyond'},
-      subs:      {cycle:'Track your cycle or plan a pregnancy', pregnancy:'Week by week: what’s normal?', postpartum:'Your recovery & your baby’s feeding', perimenopause:'Hot flushes, sleep, bones & heart'},
-      choosePrompt: 'Tap your stage to begin',
-      startBtn:  'Start my journey →',
-      skip:      'Explore first',
+      headline: 'Your health, every stage', headlineEm: 'clear answers, calmly', subtitle: 'Choose your stage and we will show only what matters to you.',
+      promise:   ['🔒 Private — no account needed'],
+      value:     'Clear guides · warning signs · questions ready for your doctor',
+      question:  'What is your stage?',
+      labels:    {periods:'Periods', cycle:'Planning a pregnancy', pregnancy:'Pregnant', postpartum:'After birth', contraception:'Contraception', perimenopause:'Menopause'},
+      subs:      {periods:'Pain and cycle regularity', cycle:'Preparing and tracking', pregnancy:'Week-by-week follow-up', postpartum:'Recovery and feeding', contraception:'Choose the right method', perimenopause:'Flushes, sleep and bones'},
+      choosePrompt: 'Choose your stage',
+      startBtn:  'Continue →',
+      skip:      'Just browsing',
       emergency: ['⚠ Emergency or warning signs?','Get help now — numbers & warning signs']
     },
     ar: {
-      headline: 'جسمك وأسئلتك…', headlineEm: 'إجابات واضحة تطمّنك', subtitle: 'من التخطيط للحمل لانقطاع الطمث وما بعده، كل اللي تحتاجيه في مكان واحد.',
-      promise:   ['🔒 خصوصية — من غير حساب','مجاني','يشتغل من غير نت بعد أول زيارة'],
-      value:     'إيه الطبيعي الأسبوع ده · تذكيرات لطيفة · أسئلتك جاهزة لطبيبتك',
-      question:  'إنتِ في أي مرحلة دلوقتي؟',
-      labels:    {cycle:'بخطط لحمل', pregnancy:'حامل', postpartum:'بعد الولادة', perimenopause:'انقطاع الطمث وما بعده'},
-      subs:      {cycle:'تحضير ومتابعة تبويض', pregnancy:'أسبوع بأسبوع بهدوء', postpartum:'تعافٍ ورضاعة ودعم', perimenopause:'هبّات سخنة ونوم وعظام وقلب'},
-      choosePrompt: 'اختاري مرحلتك ونبدأ',
-      startBtn:  'ابدئي رحلتي ←',
-      skip:      'أتفرج الأول',
+      headline: 'صحتك في كل مرحلة', headlineEm: 'إجابات واضحة وبهدوء', subtitle: 'اختاري مرحلتك وهنوريكي اللي يهمك بس.',
+      promise:   ['🔒 خصوصية — من غير حساب'],
+      value:     'أدلة واضحة · علامات خطر · أسئلتك جاهزة لطبيبتك',
+      question:  'إيه مرحلتك؟',
+      labels:    {periods:'الدورة الشهرية', cycle:'بخطط لحمل', pregnancy:'حامل', postpartum:'بعد الولادة', contraception:'منع الحمل', perimenopause:'انقطاع الطمث'},
+      subs:      {periods:'ألم وانتظام الدورة', cycle:'استعداد ومتابعة', pregnancy:'متابعة أسبوع بأسبوع', postpartum:'تعافي ورضاعة', contraception:'اختاري الوسيلة المناسبة', perimenopause:'هبّات ونوم وعظام'},
+      choosePrompt: 'اختاري مرحلتك',
+      startBtn:  'كمّلي ←',
+      skip:      'بتفرج بس',
       emergency: ['⚠ طوارئ أو علامات خطر؟','اطلبي المساعدة الآن — الأرقام وعلامات الخطر']
     }
   };
 
   // Stage → app stage mapping
   const WIZ_STAGE_MAP = {
+    periods: 'general',
     cycle: 'fertility',
     pregnancy: 'pregnancy',
     postpartum: 'postpartum',
+    contraception: 'contraception',
     perimenopause: 'perimenopause'
+  };
+  const WIZ_JOURNEY_MAP = {
+    periods: 'periods', cycle: 'fertility', pregnancy: 'pregnancy',
+    postpartum: 'postpartum', contraception: 'general', perimenopause: 'menopause'
   };
 
   let wizLang = state.lang || 'en';
@@ -73,7 +79,7 @@
     if (el('wiz-promise') && d.promise) el('wiz-promise').innerHTML = d.promise.map(t=>'<span>'+t+'</span>').join('');
     if (el('wiz-value'))      el('wiz-value').textContent      = d.value || '';
     if (el('wiz-question'))   el('wiz-question').textContent   = d.question;
-    ['cycle','pregnancy','postpartum','perimenopause'].forEach(s => {
+    ['periods','cycle','pregnancy','postpartum','contraception','perimenopause'].forEach(s => {
       if (el('wsl-'+s)) el('wsl-'+s).textContent = d.labels[s]   || '';
       if (el('wss-'+s)) el('wss-'+s).textContent = d.subs[s]     || '';
     });
@@ -94,11 +100,8 @@
     if (!overlay) return;
     overlay.hidden = false;
     updateWizLang(state.lang || 'en');
-    // Focus first stage button for a11y
-    setTimeout(() => {
-      const first = overlay.querySelector('[data-wiz-stage]');
-      if (first) first.focus();
-    }, 350);
+    // Focus the question, not a stage: no choice should look pre-selected.
+    setTimeout(() => { const q=document.getElementById('wiz-question'); if(q){q.tabIndex=-1;q.focus({preventScroll:true});} }, 350);
   }
 
   function hideWizard() {
@@ -126,9 +129,8 @@
     // Map wizard stage to app stage
     const appStage = WIZ_STAGE_MAP[stageId] || stageId;
     state.stage = appStage;
-    // The journey/home/today stage id for this chapter is 'menopause';
-    // without this the menopause choice never showed as her chosen chapter.
-    if (appStage === 'perimenopause') state.journeyStage = 'menopause';
+    state.journeyStage = WIZ_JOURNEY_MAP[stageId] || 'general';
+    state.journeyPaused = false;
     state.wizardComplete = true;
     // Also update app lang to wizard lang if different
     if (wizLang !== state.lang) {
@@ -140,6 +142,7 @@
   }
 
   function skipWizard() {
+    if (!state.journeyStage) state.stage = 'general';
     state.wizardComplete = true;
     save();
     hideWizard();
@@ -166,7 +169,7 @@
     if (e.target.closest('#wiz-emergency')) { state.wizardComplete = true; hideWizard(); return; }
     // Stage selection buttons
     const stageBtn = e.target.closest('[data-wiz-stage]');
-    if (stageBtn) { selectWizStage(stageBtn.dataset.wizStage); return; }
+    if (stageBtn) { selectWizStage(stageBtn.dataset.wizStage); completeWizard(stageBtn.dataset.wizStage); return; }
 
     // Language switcher inside wizard
     const langBtn = e.target.closest('[data-wiz-lang]');

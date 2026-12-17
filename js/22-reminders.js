@@ -1,4 +1,4 @@
-/* Women & Families 2026.12.17-r29 | js/22-reminders.js
+/* Women & Families 2026.12.17-r30 | js/22-reminders.js
    Reminders and milestones: appointment alerts, antenatal and postpartum milestones, supplement reminders.
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */
@@ -373,7 +373,8 @@ function remBirth() {
 }
 function remStageKey() {
   const j = state.journeyStage || '';
-  if (j === 'pregnancy' || state.stage === 'pregnancy') return 'pregnancy';
+  if (j) { if (j==='fertility') return 'prep'; if (j==='menopause') return 'menopause'; return j; }
+  if (state.stage === 'pregnancy') return 'pregnancy';
   if (j === 'postpartum' || state.stage === 'postpartum') return 'postpartum';
   if (j === 'breastfeeding' || state.stage === 'breastfeeding') return 'breastfeeding';
   if (j === 'fertility' || state.stage === 'prep' || state.stage === 'fertility') return 'prep';

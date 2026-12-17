@@ -1,11 +1,11 @@
-/* Women & Families 2026.12.17-r29 | js/02-views-legacy.js
+/* Women & Families 2026.12.17-r30 | js/02-views-legacy.js
    Original home/pregnancy/checker/plan views, coreRender, navigate, first event handlers.
    Classic script (not a module): shares one global scope with every other js/ file,
    so LOAD ORDER IS PART OF THE CODE. Order is defined in index.html and sw.js. */
 'use strict';
 
 function home(){
-  const st=state.stage||'pregnancy';
+  const st=state.stage||'general';
   // Today card config per stage
   const todayConfig={
     prep:{
@@ -65,7 +65,7 @@ function home(){
       act2:{label:T('HRT information','معلومات العلاج الهرموني'),hash:'topic-menopause-treatment'}
     }
   };
-  const cfg=todayConfig[st]||todayConfig['pregnancy'];
+  const cfg=todayConfig[st]||todayConfig['contraception'];
 
   // Quick actions grid
   const qa=[
